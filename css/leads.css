@@ -1,0 +1,532 @@
+/* Lead Management Page Styles */
+
+/* Metrics Dashboard */
+.metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+}
+
+.metric-card {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.metric-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+}
+
+.metric-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.metric-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.metric-label {
+    font-size: 13px;
+    color: #777;
+    margin-bottom: 5px;
+}
+
+.metric-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+/* Grid Layout */
+.leads-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+    padding: 20px 0;
+}
+
+/* Lead Card */
+.lead-card {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative;
+    border-left: 4px solid transparent;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.lead-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+}
+
+/* Status Border Colors */
+.lead-card.status-sozlesme_gonderildi {
+    border-left-color: #1976D2;
+    /* Blue */
+}
+
+.lead-card.status-reddedildi {
+    border-left-color: #EF5350;
+    /* Red */
+}
+
+.lead-card.status-onaylandi {
+    border-left-color: #66BB6A;
+    /* Green */
+}
+
+.lead-card.status-donus_bekleniyor {
+    border-left-color: #FFA726;
+    /* Orange */
+}
+
+/* Card Header */
+.lead-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+}
+
+.lead-title {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0;
+    line-height: 1.3;
+    flex: 1;
+    word-break: break-word;
+    overflow-wrap: break-word;
+}
+
+.lead-source-badge {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    margin-left: 10px;
+}
+
+.lead-source-badge.website {
+    background: #E3F2FD;
+    color: #1976D2;
+}
+
+.lead-source-badge.google_maps {
+    background: #E8F5E9;
+    color: #388E3C;
+}
+
+.lead-source-badge.other {
+    background: #F3E5F5;
+    color: #7B1FA2;
+}
+
+/* Card Body */
+.lead-body {
+    margin-bottom: 15px;
+    flex-grow: 1;
+}
+
+.lead-info-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 14px;
+    color: #555;
+    overflow: hidden;
+    word-break: break-word;
+}
+
+.lead-info-row svg {
+    flex-shrink: 0;
+    color: #999;
+}
+
+.lead-description {
+    font-size: 13px;
+    color: #777;
+    margin: 8px 0 0 0;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-break: break-word;
+    overflow-wrap: break-word;
+}
+
+.lead-description.expanded {
+    -webkit-line-clamp: unset;
+    line-clamp: unset;
+    overflow: visible;
+}
+
+.desc-toggle-btn {
+    background: none;
+    border: none;
+    color: #F97316;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 2px 0;
+    margin-top: 2px;
+    display: block;
+}
+
+/* Status Badge */
+.lead-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-weight: 600;
+    margin-top: 10px;
+}
+
+.lead-status-badge.sozlesme_gonderildi {
+    background: #E3F2FD;
+    color: #1976D2;
+}
+
+.lead-status-badge.reddedildi {
+    background: #FFEBEE;
+    color: #C62828;
+}
+
+.lead-status-badge.onaylandi {
+    background: #E8F5E9;
+    color: #2E7D32;
+}
+
+.lead-status-badge.donus_bekleniyor {
+    background: #FFF3E0;
+    color: #F57C00;
+}
+
+/* Representative + Creator Info Row */
+.lead-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #f0f0f0;
+}
+
+.lead-representative {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #666;
+}
+
+/* Creator Info */
+.lead-creator {
+    display: flex;
+    align-items: center;
+    font-size: 12px;
+    color: #888;
+}
+
+.lead-representative svg {
+    color: #999;
+}
+
+/* Missing Info Indicators */
+.missing-info-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 10px;
+    background: #FFEBEE;
+    color: #C62828;
+    margin-top: 8px;
+}
+
+/* Card Footer/Actions */
+.lead-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    padding-top: 15px;
+    border-top: 1px solid #F0F0F0;
+    margin-top: 15px;
+}
+
+.action-btn {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    background: var(--white);
+    border: 2px solid #E0E0E0;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.action-btn:hover {
+    transform: translateY(-2px);
+}
+
+.action-btn.notification-btn {
+    border-color: #64B5F6;
+    color: #1976D2;
+}
+
+.action-btn.notification-btn:hover {
+    background: #1976D2;
+    color: var(--white);
+    box-shadow: 0 4px 12px rgba(25, 118, 210, 0.2);
+}
+
+.action-btn.edit {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.action-btn.edit:hover {
+    background: var(--primary);
+    color: var(--white);
+    box-shadow: 0 4px 12px rgba(255, 98, 0, 0.2);
+}
+
+.action-btn.delete {
+    border-color: #FCC;
+    color: #C33;
+}
+
+.action-btn.delete:hover {
+    background: #C33;
+    color: var(--white);
+    box-shadow: 0 4px 12px rgba(204, 51, 51, 0.2);
+}
+
+.action-btn svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* Floating Action Button (FAB) */
+.fab-container {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    z-index: 1000;
+}
+
+.fab-btn {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: white;
+    border: none;
+    box-shadow: 0 4px 15px rgba(255, 98, 0, 0.4);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    transition: transform 0.2s, background 0.2s;
+}
+
+.fab-btn:hover {
+    transform: scale(1.1);
+    background: #E55800;
+}
+
+/* Filters Section */
+.filter-controls {
+    background: var(--white);
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    margin-bottom: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    align-items: flex-end;
+}
+
+/* Checkbox Grid for Missing Information */
+.checkbox-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--text-primary);
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 6px;
+    transition: background 0.2s;
+}
+
+.checkbox-label:hover {
+    background: #f9f9f9;
+}
+
+.checkbox-label input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: var(--primary);
+}
+
+/* Modal Specific */
+.modal-body .checkbox-grid {
+    max-height: 300px;
+    overflow-y: auto;
+    padding: 10px;
+    background: #f9f9f9;
+    border-radius: 8px;
+}
+
+/* Empty State */
+.empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    color: #999;
+}
+
+.empty-state svg {
+    margin-bottom: 15px;
+}
+
+.empty-state p {
+    font-size: 16px;
+    margin: 0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .metrics-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .leads-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .checkbox-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .filter-controls {
+        gap: 10px;
+    }
+
+    .filter-group {
+        width: 100%;
+    }
+}
+
+/* Loading Spinner */
+.loading-spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid var(--primary);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+/* Rejection Reason Display */
+.rejection-reason {
+    background: #FFEBEE;
+    border-left: 3px solid #C62828;
+    padding: 10px;
+    margin-top: 10px;
+    border-radius: 4px;
+    font-size: 13px;
+    color: #C62828;
+}
+
+.rejection-reason-label {
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+/* Lead Dates */
+.lead-dates {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #f0f0f0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.lead-date-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #666;
+}
+
+.lead-date-item svg {
+    flex-shrink: 0;
+    color: #999;
+}
+
+.lead-date-item .date-label {
+    font-weight: 500;
+    color: #777;
+}
+
+.lead-date-item .date-value {
+    color: #555;
+}

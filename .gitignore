@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.DS_Store
+.claude/
+.vscode/
+*.log
+.env
+.env.local
+js/local-secrets.js
+.venv/
+National-CRM-Graduation-Thesis.docx
+Graduation-Thesis_template.docx
+Rapor için Gerekli Resimler/
+thesis/

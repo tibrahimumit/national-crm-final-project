@@ -1,0 +1,33 @@
+# ============================================================
+# National CRM — Kök .htaccess
+# Dizin listelemeyi engeller, temel güvenlik kuralları
+# ============================================================
+
+# Dizin listelemeyi kapat
+Options -Indexes
+
+# İzin verilmeyen dosya türlerine erişimi engelle
+<FilesMatch "\.(json|rules|txt|md|git)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# .htaccess dosyasının kendisini gizle
+<Files ".htaccess">
+    Order Allow,Deny
+    Deny from all
+</Files>
+
+# Yalnızca tarayıcı başlıkları ile erişime izin ver
+# (CSRF / hotlinking koruması değil, basit güvenlik)
+
+# Karakter seti
+AddDefaultCharset UTF-8
+
+# Güvenlik başlıkları (Apache mod_headers aktifse)
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set X-XSS-Protection "1; mode=block"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

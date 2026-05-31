@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>National CRM - Giriş</title>
+  <link rel="icon" type="image/png" href="images/logo.png">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    :root { --national-orange: #FF6200; --national-pink: #F81373; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; background-color: #f0f2f5; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    #canvas-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; }
+
+    .login-container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 420px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border-radius: 26px;
+      padding: 40px 35px;
+      text-align: center;
+      margin: 20px;
+      border: 2px solid rgba(255, 98, 0, 0.2);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1), 0 0 40px rgba(255,98,0,0.2), 0 0 60px rgba(248,19,115,0.1);
+      transition: box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+    .login-container:hover {
+      border-color: rgba(255, 98, 0, 0.4);
+      box-shadow: 0 15px 40px rgba(0,0,0,0.15), 0 0 50px rgba(255,98,0,0.3), 0 0 80px rgba(248,19,115,0.2);
+    }
+
+    .logo-container { margin-bottom: 20px; }
+    .logo { max-width: 90px; height: auto; transition: transform 0.4s; }
+    .login-container:hover .logo { transform: scale(1.08); }
+
+    .login-title { font-size: 1.5rem; font-weight: 800; color: #222; margin: 0 0 20px; }
+
+    .quote-box {
+      background: linear-gradient(135deg, #fff 0%, #FFF9ED 100%);
+      border-left: 4px solid var(--national-orange);
+      padding: 12px 15px;
+      margin-bottom: 28px;
+      border-radius: 0 10px 10px 0;
+      text-align: left;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+    }
+    .quote-text { font-style: italic; color: #555; font-size: 0.88rem; line-height: 1.5; margin-bottom: 5px; }
+    .quote-author { font-weight: 700; color: var(--national-pink); font-size: 0.78rem; text-align: right; }
+
+    .btn-google {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #FF6200 0%, #F81373 100%);
+      color: white;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(255,98,0,0.35);
+      transition: all 0.3s;
+    }
+    .btn-google:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(255,98,0,0.45); filter: brightness(1.08); }
+    .btn-google:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .btn-google svg { flex-shrink: 0; background: white; border-radius: 50%; padding: 2px; }
+
+    .error-message {
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      color: #DC2626;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.875rem;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .footer { margin-top: 24px; font-size: 0.72rem; color: #aaa; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+  </style>
+</head>
+
+<body>
+  <canvas id="canvas-bg"></canvas>
+
+  <div class="login-container">
+    <div class="logo-container">
+      <img src="images/logo.png" alt="National CRM Logo" class="logo">
+    </div>
+
+    <h1 class="login-title">Hoş Geldiniz</h1>
+
+    <div class="quote-box">
+      <div class="quote-text">"Bir şeyi ölçemiyorsanız, onu geliştiremezsiniz."</div>
+      <div class="quote-author">— Lord Kelvin</div>
+    </div>
+
+    <div id="errorMessage" class="error-message" style="display: none;"></div>
+
+    <button class="btn-google" id="googleSignInBtn">
+      <svg width="18" height="18" viewBox="0 0 18 18">
+        <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" />
+        <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z" />
+        <path fill="#FBBC05" d="M3.964 10.707c-.18-.54-.282-1.117-.282-1.707s.102-1.167.282-1.707V4.961H.957C.347 6.175 0 7.55 0 9s.348 2.825.957 4.039l3.007-2.332z" />
+        <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.961L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z" />
+      </svg>
+      Google ile Giriş Yap
+    </button>
+
+    <div class="footer">&copy; 2026 National CRM</div>
+  </div>
+
+  <script>
+    // Canvas particle animation
+    const canvas = document.getElementById('canvas-bg');
+    const ctx = canvas.getContext('2d');
+    let w, h, particles = [];
+
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+      init();
+    }
+    window.addEventListener('resize', resize);
+
+    function init() {
+      particles = [];
+      const count = w < 768 ? 60 : 120;
+      for (let i = 0; i < count; i++) {
+        particles.push({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - .5) * 1.5, vy: (Math.random() - .5) * 1.5, s: Math.random() * 2 + 1 });
+      }
+    }
+
+    function anim() {
+      ctx.clearRect(0, 0, w, h);
+      particles.forEach((a, i) => {
+        a.x += a.vx; a.y += a.vy;
+        if (a.x < 0 || a.x > w) a.vx *= -1;
+        if (a.y < 0 || a.y > h) a.vy *= -1;
+        ctx.beginPath(); ctx.arc(a.x, a.y, a.s, 0, 7);
+        ctx.fillStyle = 'rgba(255,98,0,0.6)'; ctx.fill();
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = a.x - particles[j].x, dy = a.y - particles[j].y;
+          const d = Math.sqrt(dx * dx + dy * dy);
+          if (d < 110) {
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(248,19,115,${1 - d / 110})`;
+            ctx.lineWidth = 0.5;
+            ctx.moveTo(a.x, a.y); ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.stroke();
+          }
+        }
+      });
+      requestAnimationFrame(anim);
+    }
+    resize(); anim();
+  </script>
+
+  <script type="module">
+    import { signInWithGoogle, checkAuthState } from './js/auth.js';
+
+    checkAuthState();
+
+    function showError(message) {
+      const errorDiv = document.getElementById('errorMessage');
+      errorDiv.textContent = message;
+      errorDiv.style.display = 'block';
+      setTimeout(() => { errorDiv.style.display = 'none'; }, 5000);
+    }
+
+    function getErrorMessage(error) {
+      if (!error) return 'Bilinmeyen bir hata oluştu';
+      switch (error.code) {
+        case 'auth/access-denied': return error.message;
+        case 'auth/too-many-requests': return 'Çok fazla deneme. Lütfen daha sonra tekrar deneyin';
+        default: return error.message || 'Bir hata oluştu';
+      }
+    }
+
+    document.getElementById('googleSignInBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('googleSignInBtn');
+      btn.disabled = true;
+      btn.textContent = 'Giriş yapılıyor...';
+      try {
+        await signInWithGoogle();
+      } catch (error) {
+        showError(getErrorMessage(error));
+        btn.disabled = false;
+        btn.innerHTML = `
+          <svg width="18" height="18" viewBox="0 0 18 18">
+            <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" />
+            <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z" />
+            <path fill="#FBBC05" d="M3.964 10.707c-.18-.54-.282-1.117-.282-1.707s.102-1.167.282-1.707V4.961H.957C.347 6.175 0 7.55 0 9s.348 2.825.957 4.039l3.007-2.332z" />
+            <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.961L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z" />
+          </svg>
+          Google ile Giriş Yap`;
+      }
+    });
+  </script>
+</body>
+
+</html>

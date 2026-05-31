@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>National CRM - Dashboard</title>
+  <link rel="icon" type="image/png" href="../images/logo.png">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/leads.css">
+  <link rel="stylesheet" href="../css/notifications.css">
+  <link href="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/css/tom-select.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/js/tom-select.complete.min.js"></script>
+  <style>
+    /* TomSelect Custom Styling */
+    .ts-wrapper.form-input, .ts-wrapper.filter-select {
+      padding: 0 !important;
+      border: none !important;
+      background: none !important;
+      box-shadow: none !important;
+      height: auto !important;
+    }
+    .ts-control {
+      border: 2px solid #E0E0E0 !important;
+      border-radius: 10px !important;
+      padding: 12px 16px !important;
+      font-size: 14px !important;
+      font-family: inherit !important;
+      min-height: 44px !important;
+      box-shadow: none !important;
+      transition: border-color 0.3s !important;
+      background: #fff !important;
+      display: flex !important;
+      align-items: center !important;
+    }
+    .ts-wrapper.focus .ts-control {
+      outline: none !important;
+      border-color: #FF6200 !important;
+      box-shadow: none !important;
+    }
+    .ts-control > input {
+      font-size: 14px !important;
+    }
+    .ts-wrapper.filter-select .ts-control {
+      min-height: 38px !important;
+      padding: 8px 12px !important;
+      border-radius: 8px !important;
+      border: 1px solid #ddd !important;
+    }
+    .ts-wrapper.filter-select.focus .ts-control {
+      border-color: #FF6200 !important;
+    }
+
+    /* Dashboard specific styles can go here if needed */
+
+    /* Org sheet modal: kullan visibility+opacity yerine display:none - animasyon için */
+    #organizationModal {
+      display: flex;
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    #organizationModal.active {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    /* Sheet footer butonları auto genişlikte olsun */
+    #organizationModal .sheet-footer .btn {
+      width: auto;
+      padding: 10px 24px;
+      font-size: 14px;
+    }
+  </style>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+</head>
+
+<body>
+  <!-- Üst Navbar -->
+  <nav class="navbar">
+    <div class="navbar-left">
+      <button class="menu-toggle" id="menuToggle">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <img src="../images/logo.png" alt="National CRM" class="navbar-logo">
+      <span class="navbar-brand">National CRM</span>
+    </div>
+    <div class="navbar-right">
+      <!-- Notification Bell -->
+      <div class="notification-icon-wrapper" style="position: relative; margin-right: 20px; cursor: pointer;">
+        <a href="/notifications/" style="color: inherit; text-decoration: none; display: flex;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span id="notificationBadge" class="notification-badge" style="display: none;">0</span>
+        </a>
+      </div>
+      <!-- User info moved to sidebar -->
+    </div>
+  </nav>
+
+  <!-- Sol Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-menu">
+      <a href="/dashboard/" class="menu-item active" data-page="organizations">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+        <span>Organizasyonlar</span>
+      </a>
+      <a href="/mail/" class="menu-item" data-page="mail-drafts">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path
+            d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z">
+          </path>
+        </svg>
+        <span>Mail Gönder</span>
+      </a>
+      <a href="/mail/bulk.html" class="menu-item" data-page="bulk-mail">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          <line x1="9" y1="10" x2="15" y2="10"></line>
+          <line x1="12" y1="7" x2="12" y2="13"></line>
+        </svg>
+        <span>Org Toplu Mail</span>
+      </a>
+
+      <a href="/notifications/" class="menu-item" data-page="notifications">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+        </svg>
+        <span>Bildirimler</span>
+      </a>
+
+      <a href="/leads/" class="menu-item" data-page="leads">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="8.5" cy="7" r="4"></circle>
+          <line x1="20" y1="8" x2="20" y2="14"></line>
+          <line x1="23" y1="11" x2="17" y2="11"></line>
+        </svg>
+        <span>Lead Yönetimi</span>
+      </a>
+
+      <div class="sidebar-divider"></div>
+
+      <a href="/performance/" class="menu-item" data-page="performance">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 20V10"></path>
+          <path d="M18 20V4"></path>
+          <path d="M6 20v-4"></path>
+        </svg>
+        <span>Performans & KPI</span>
+      </a>
+      <a href="/users/" style="display: none;" class="admin-only-menu menu-item" data-page="users">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+        <span>Kullanıcılar</span>
+      </a>
+    </div>
+
+    <div class="sidebar-user-section">
+      <div class="sidebar-user-info">
+        <div class="user-avatar" id="sidebarUserAvatar">-</div>
+        <span class="user-name" id="sidebarUserName">Yükleniyor...</span>
+      </div>
+      <button class="sidebar-logout-btn" id="sidebarLogoutBtn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+          <polyline points="16 17 21 12 16 7"></polyline>
+          <line x1="21" y1="12" x2="9" y2="12"></line>
+        </svg>
+        <span>Çıkış Yap</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Ana İçerik Alanı -->
+  <main class="main-content" id="mainContent">
+    <div class="organizations-container">
+      <div id="organizations-content">
+        <!-- Page Header with Title -->
+        <div class="page-header"
+          style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+          <h1 class="page-title" style="margin: 0; font-size: 32px; color: #333; font-weight: 700;">Tüm Organizasyonlar</h1>
+        </div>
+
+        <!-- Metrics Dashboard -->
+        <div class="metrics-dashboard"
+          style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 30px;">
+          <div class="metric-card">
+            <div class="metric-icon" style="background: linear-gradient(135deg, #FF6200 0%, #FFA500 100%);">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+              </svg>
+            </div>
+            <div class="metric-info">
+              <span class="metric-label">Toplam</span>
+              <span class="metric-value" id="metricTotal">0</span>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="8.5" cy="7" r="4"></circle>
+                <line x1="20" y1="8" x2="20" y2="14"></line>
+                <line x1="23" y1="11" x2="17" y2="11"></line>
+              </svg>
+            </div>
+            <div class="metric-info">
+              <span class="metric-label">Bu Ay Yeni</span>
+              <span class="metric-value" id="metricThisMonth">0</span>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+            </div>
+            <div class="metric-info">
+              <span class="metric-label">Aktif</span>
+              <span class="metric-value" id="metricActive">0</span>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+                <polyline points="10 9 9 9 8 9"></polyline>
+              </svg>
+            </div>
+            <div class="metric-info">
+              <span class="metric-label">Pasif</span>
+              <span class="metric-value" id="metricPassive">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter Controls -->
+        <div class="filter-controls" style="flex-wrap: wrap;">
+          <div class="filter-group">
+            <label for="statusFilter">Durum:</label>
+            <select id="statusFilter" class="filter-select">
+              <option value="all">Tümü</option>
+              <option value="active">Aktif</option>
+              <option value="inactive">Pasif</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="representativeFilter">Temsilci:</label>
+            <select id="representativeFilter" class="filter-select">
+              <option value="all">Tümü</option>
+              <!-- Temsilciler dinamik olarak eklenecek -->
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="cityFilter">İl:</label>
+            <select id="cityFilter" class="filter-select">
+              <option value="all">Tümü</option>
+              <!-- Şehirler dinamik olarak eklenecek -->
+            </select>
+          </div>
+
+          <div class="filter-group" id="districtFilterGroup" style="display: none;">
+            <label for="districtFilter">İlçe:</label>
+            <select id="districtFilter" class="filter-select">
+              <option value="all">Tümü</option>
+              <!-- İlçeler dinamik olarak eklenecek -->
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="sortFilter">Sıralama:</label>
+            <select id="sortFilter" class="filter-select">
+              <option value="newest">Yeniden Eskiye (En Yeni)</option>
+              <option value="oldest">Eskiden Yeniye (En Eski)</option>
+              <option value="az">İsim (A-Z)</option>
+              <option value="za">İsim (Z-A)</option>
+            </select>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Filter Results and Actions Row -->
+      <div class="filter-results-row"
+        style="display: flex; justify-content: flex-end; gap: 20px; align-items: center; margin-bottom: 0; margin-top: 0;">
+
+        <!-- Group 2: Select & Export (Right side of the right block) -->
+        <div class="filter-actions"
+          style="display: flex; gap: 10px; align-items: center; background: white; padding: 4px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.02); width: 100%;">
+          <div class="action-group" style="display: flex; gap: 10px; width: 100%; align-items: center;">
+
+            <!-- Search Input Moved Here -->
+            <div class="search-container" style="flex: 1; min-width: 200px; position: relative;">
+              <input type="text" id="searchInput" class="search-input" placeholder="Ara..."
+                style="width: 100%; padding: 8px 30px 8px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; height: 38px; line-height: 22px;">
+              <button id="clearSearchBtn"
+                style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #999; font-size: 14px; padding: 0;"
+                title="Temizle">✕</button>
+            </div>
+
+            <!-- Tümünü Yükle Toggle -->
+            <label id="loadAllLabel"
+              style="display: flex; align-items: center; gap: 7px; padding: 0 12px; height: 36px; background: white; border: 1px solid #e0e0e0; border-radius: 8px; cursor: pointer; white-space: nowrap; user-select: none; transition: border-color 0.2s, background 0.2s;"
+              title="Pagination devre dışı bırakılır, tüm veriler tek seferde yüklenir">
+              <div id="loadAllTrack"
+                style="width: 30px; height: 17px; border-radius: 9px; background: #d1d5db; position: relative; transition: background 0.25s; flex-shrink: 0; pointer-events: none;">
+                <div id="loadAllThumb"
+                  style="width: 13px; height: 13px; border-radius: 50%; background: white; position: absolute; top: 2px; left: 2px; transition: left 0.25s; box-shadow: 0 1px 2px rgba(0,0,0,0.25);">
+                </div>
+              </div>
+              <span style="font-size: 13px; font-weight: 500; color: #555;">Tümünü yükle</span>
+              <input type="checkbox" id="loadAllToggle" style="display: none;">
+            </label>
+
+            <!-- Group 1: Clear & Count -->
+            <div
+              style="display: flex; align-items: center; gap: 10px; background: white; padding: 4px; padding-right: 4px; border: 1px solid #e0e0e0; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.02);">
+              <button id="clearFiltersBtn"
+                style="padding: 0 15px; height: 36px; background: #FFF0F0; border: 1px solid #FFCDCD; color: #D32F2F; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 5px; font-weight: 500; font-size: 13px; transition: all 0.2s;"
+                title="Tüm Filtreleri Temizle">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 6h18"></path>
+                  <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                  <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                </svg>
+                Temizle
+              </button>
+              <div class="results-count"
+                style="display: flex; align-items: center; justify-content: center; height: 36px; padding: 0 15px; background: #FFF5EB; border-radius: 6px; color: #666; font-size: 0.9em; white-space: nowrap; font-weight: 500;">
+                <span id="resultsCount" style="font-weight: 700; color: #333; margin-right: 4px;">0</span> organizasyon
+              </div>
+            </div>
+
+            <!-- Group 2: Select & Export Actions -->
+            <div
+              style="display: flex; gap: 10px; align-items: center; background: white; padding: 4px; border: 1px solid #e0e0e0; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.02);">
+              <button class="btn-select-mode" id="selectModeBtn"
+                style="padding: 0 20px; height: 36px; background: #F3F4F6; border: 1px solid #E5E7EB; color: #4B5563; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; transition: all 0.2s; white-space: nowrap;">
+                Seç
+              </button>
+
+              <div id="selectionActions" style="display: none; gap: 10px; align-items: center;">
+                <button class="btn-select-all-orgs" id="selectAllOrgsBtn"
+                  style="white-space: nowrap; padding: 0 15px; height: 36px; background: #EEF2FF; border: 1px solid #C7D2FE; color: #4F46E5; border-radius: 8px; cursor: pointer; font-weight: 500; font-size: 13px;">Tümünü
+                  Seç</button>
+
+                <div class="export-dropdown-container" style="position: relative;">
+                  <button class="btn-download-orgs" id="downloadOrgsBtn"
+                    style="white-space: nowrap; padding: 0 15px; height: 36px; background: #F0FDF4; border: 1px solid #BBF7D0; color: #16A34A; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 6px; font-weight: 500; font-size: 13px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="7 10 12 15 17 10"></polyline>
+                      <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    Bilgileri İndir ▼
+                  </button>
+                  <div class="export-dropdown-menu" id="exportDropdown"
+                    style="display: none; position: absolute; top: 100%; right: 0; background: white; border: 1px solid #E0E0E0; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); z-index: 100; min-width: 150px; margin-top: 5px;">
+                    <button class="export-option" data-format="xlsx"
+                      style="display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 15px; border: none; background: none; text-align: left; cursor: pointer; font-size: 14px; color: #333;">
+                      <span style="color: #1D6F42;">📊</span> Excel (.xlsx)
+                    </button>
+                    <button class="export-option" data-format="csv"
+                      style="display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 15px; border: none; background: none; text-align: left; cursor: pointer; font-size: 14px; color: #333; border-top: 1px solid #f0f0f0;">
+                      <span style="color: #217346;">📝</span> CSV (.csv)
+                    </button>
+                    <button class="export-option" data-format="json"
+                      style="display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 15px; border: none; background: none; text-align: left; cursor: pointer; font-size: 14px; color: #333; border-top: 1px solid #f0f0f0;">
+                      <span style="color: #F7DF1E;">{}</span> JSON (.json)
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Organizations Wrapper -->
+      <div class="organizations-wrapper" style="margin-top: 16px;">
+        <!-- Loading Spinner -->
+        <div class="loading-overlay" id="loadingOverlay">
+          <div class="spinner-small"></div>
+        </div>
+
+        <div class="organizations-grid" id="organizationsGrid">
+          <!-- Organizasyon kartları buraya dinamik olarak eklenecek -->
+        </div>
+        <!-- Sonsuz kaydırma yükleme barı -->
+        <div id="orgsLoadingBar"
+          style="display:none; justify-content:center; align-items:center; gap:10px; padding:20px; color:#666; font-size:14px;">
+          <div class="spinner-small"></div>
+          <span>Daha fazla yükleniyor...</span>
+        </div>
+      </div>
+    </div>
+    </div>
+
+    <!-- FAB (Floating Action Button) -->
+    <div class="fab-container">
+      <button class="fab-btn" id="fabAddOrganization" title="Yeni Organizasyon Ekle">
+        +
+      </button>
+    </div>
+  </main>
+
+  <!-- Organizasyon Ekleme Sheet Modal (sağdan açılır) -->
+  <div class="modal-overlay" id="organizationModal">
+    <div class="sheet-modal" style="max-width: 580px;">
+      <div class="sheet-header">
+        <h2>Yeni Organizasyon Ekle</h2>
+        <button class="close-sheet" id="closeModal">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <form id="organizationForm">
+          <div id="formMessage"></div>
+
+          <!-- Firma Bilgileri -->
+          <div class="form-section">
+            <h3>Firma Bilgileri</h3>
+            <div class="form-group">
+              <label for="companyName">Firma Adı</label>
+              <input type="text" id="companyName" class="form-input" placeholder="Firma adı">
+            </div>
+            <div class="form-group">
+              <label for="representativeFirstName">Temsilci Adı</label>
+              <input type="text" id="representativeFirstName" class="form-input" placeholder="Ad">
+            </div>
+            <div class="form-group">
+              <label for="representativeLastName">Temsilci Soyadı</label>
+              <input type="text" id="representativeLastName" class="form-input" placeholder="Soyad">
+            </div>
+            <div class="form-group">
+              <label for="aboutFirm">Firma Hakkında</label>
+              <textarea id="aboutFirm" class="form-input" rows="3"
+                placeholder="Firma hakkında kısa bilgi..."></textarea>
+            </div>
+          </div>
+
+          <!-- İletişim -->
+          <div class="form-section">
+            <h3>İletişim</h3>
+            <div class="form-group">
+              <label for="email">E-posta</label>
+              <input type="email" id="email" class="form-input" placeholder="ornek@firma.com">
+            </div>
+            <div class="form-group">
+              <label for="phone">Telefon</label>
+              <input type="tel" id="phone" class="form-input" placeholder="5XX XXX XX XX">
+            </div>
+          </div>
+
+          <!-- Konum -->
+          <div class="form-section">
+            <h3>Konum</h3>
+            <div class="form-group">
+              <label for="city">İl</label>
+              <div class="select-wrapper">
+                <select id="city" class="form-input">
+                  <option value="">İl Seçin</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group" id="districtFormGroup">
+              <label for="district">İlçe</label>
+              <div class="select-wrapper">
+                <select id="district" class="form-input" disabled>
+                  <option value="">Lütfen önce il seçin</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Atama & Durum -->
+          <div class="form-section">
+            <h3>Atama & Durum</h3>
+            <div class="form-group">
+              <label for="representationName">National CRM Temsilcisi</label>
+              <div class="select-wrapper">
+                <select id="representationName" class="form-input">
+                  <option value="">Temsilci Seçin</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="status">Durum</label>
+              <div class="select-wrapper">
+                <select id="status" class="form-input">
+                  <option value="active">Aktif</option>
+                  <option value="passive">Pasif</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Web & Sosyal Medya -->
+          <div class="form-section">
+            <h3>Web & Sosyal Medya</h3>
+            <div class="form-group">
+              <label for="website">Web Sitesi</label>
+              <input type="url" id="website" class="form-input" placeholder="https://www.ornek.com">
+            </div>
+            <div class="form-group">
+              <label for="instagram">Instagram</label>
+              <input type="text" id="instagram" class="form-input" placeholder="kullaniciadi">
+            </div>
+            <div class="form-group">
+              <label for="facebook">Facebook</label>
+              <input type="text" id="facebook" class="form-input" placeholder="kullaniciadi">
+            </div>
+            <div class="form-group">
+              <label for="twitter">X (Twitter)</label>
+              <input type="text" id="twitter" class="form-input" placeholder="kullaniciadi">
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="sheet-footer">
+        <button type="button" class="btn btn-secondary" id="cancelBtn">İptal</button>
+        <button type="submit" form="organizationForm" class="btn btn-primary" id="saveBtn">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Email Builder Modal for Bulk Mail -->
+  <div class="modal" id="emailBuilderModalBulk">
+    <div class="modal-content" style="max-width: 1400px; max-height: 95vh; height: 90vh;">
+      <div class="modal-header">
+        <h2>Mail İçeriği Oluştur</h2>
+        <button class="close-modal" id="closeEmailBuilderBulk">&times;</button>
+      </div>
+      <div class="modal-body"
+        style="padding: 20px 30px; height: calc(100% - 150px); display: flex; flex-direction: column;">
+        <div class="form-group">
+          <label for="bulkMailSubjectInput" class="form-label">Mail Konusu:</label>
+          <input type="text" id="bulkMailSubjectInput" class="form-input" placeholder="Mail konusunu girin..." />
+        </div>
+        <div
+          style="flex: 1; margin-top: 20px; border: 2px solid #E0E0E0; border-radius: 10px; overflow: hidden; min-height: 700px;">
+          <iframe id="emailBuilderFrameBulk" src="/mail/send.html?mode=bulk"
+            style="width: 100%; height: 100%; border: none;"></iframe>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" id="cancelEmailBuilderBulk">İptal</button>
+        <button type="button" class="btn-save" id="saveEmailContentBulk">Kaydet ve Organizasyon Seç</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Organization Selection Modal for Bulk Mail -->
+  <div class="modal" id="orgSelectionModalBulk">
+    <div class="modal-content" style="max-width: 1200px; max-height: 90vh; height: 85vh;">
+      <div class="modal-header">
+        <h2>Organizasyon Seçimi</h2>
+        <button class="close-modal" id="closeOrgSelectionBulk">&times;</button>
+      </div>
+      <div class="modal-body" style="max-height: calc(100% - 150px); overflow-y: auto;">
+        <!-- Filters -->
+        <div class="filter-controls" style="margin-bottom: 20px; display: flex; gap: 15px; flex-wrap: wrap;">
+          <div class="filter-group" style="display: flex; flex-direction: column; align-items: flex-start;">
+            <label for="filterOrgName" style="text-align: left; margin-bottom: 5px; font-weight: 600;">Firma
+              Adı:</label>
+            <input type="text" id="filterOrgName" class="form-input" placeholder="Firma adı ara..."
+              style="width: 200px;">
+          </div>
+          <div class="filter-group" style="display: flex; flex-direction: column; align-items: flex-start;">
+            <label for="filterOrgEmail" style="text-align: left; margin-bottom: 5px; font-weight: 600;">E-posta:</label>
+            <input type="text" id="filterOrgEmail" class="form-input" placeholder="E-posta ara..."
+              style="width: 200px;">
+        </div>
+
+        <!-- Organizations Table -->
+        <div class="organizations-table-wrapper"
+          style="max-height: 400px; overflow-y: auto; border: 1px solid #E0E0E0; border-radius: 10px;">
+          <table class="modal-table" style="width: 100%; border-collapse: collapse;">
+            <thead style="position: sticky; top: 0; background: var(--surface-light); z-index: 10;">
+              <tr>
+                <th style="padding: 15px; text-align: center; width: 50px;">
+                  <input type="checkbox" id="selectAllOrgsBulk" style="width: 18px; height: 18px; cursor: pointer;">
+                </th>
+                <th style="padding: 15px; text-align: left;">Firma Adı</th>
+                <th style="padding: 15px; text-align: left;">E-posta</th>
+              </tr>
+            </thead>
+            <tbody id="orgSelectionTableBodyBulk">
+              <!-- Organizations will be loaded here -->
+            </tbody>
+          </table>
+        </div>
+
+        <div style="margin-top: 15px; padding: 10px; background: rgba(255, 98, 0, 0.1); border-radius: 8px;">
+          <strong id="selectedOrgCountBulk">0 organizasyon seçildi</strong>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" id="cancelOrgSelectionBulk">İptal</button>
+        <button type="button" class="btn-save" id="confirmOrgSelectionBulk">Tamam</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Send Draft Mail Modal -->
+  <div class="modal" id="sendDraftModal">
+    <div class="modal-content" style="max-width: 1400px; max-height: 95vh; height: 90vh;">
+      <div class="modal-header">
+        <h2>Draft Mail Gönder</h2>
+        <button class="close-modal" id="closeSendDraft">&times;</button>
+      </div>
+      <div class="modal-body"
+        style="padding: 20px 30px; height: calc(100% - 150px); display: flex; flex-direction: column;">
+        <div class="form-group">
+          <label for="draftMailSubject" class="form-label">Mail Konusu:</label>
+          <input type="text" id="draftMailSubject" class="form-input" placeholder="Mail konusu..." />
+        </div>
+        <div
+          style="flex: 1; margin-top: 20px; border: 2px solid #E0E0E0; border-radius: 10px; overflow: hidden; min-height: 700px;">
+          <iframe id="sendDraftFrame" src="" style="width: 100%; height: 100%; border: none;"></iframe>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" id="cancelSendDraft">İptal</button>
+        <button type="button" class="btn-save" id="confirmSendDraft">Gönder</button>
+      </div>
+    </div>
+  </div>
+
+
+
+  <script type="module">
+    import { logout } from '../js/auth.js';
+    import { initDashboard } from './dashboard.js';
+    import { auth, db } from '../js/firebase-config.js';
+    import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
+    import { collection, query, orderBy, limit, getDocs, startAfter, where } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
+    import { addOrganization, deleteOrganization } from '../js/organizations.js';
+    import { getAllUsers, getRepresentatives } from '../users/userService.js'; // Use userService
+    import { getCities, getDistrictsByCityId } from '../js/cities.js';
+    import { showToast } from '../js/ui-utils.js';
+    import { PAGE_SIZE } from '../js/config.js';
+    import { initNotificationsBadge } from '../js/notifications.js';
+    import './ai-dashboard.js';
+
+
+    initDashboard();
+
+    // Global state
+    let currentUserId = null;
+    let representativesMap = {}; // Map of representative ID to name
+
+    // Listen for auth state changes to load data
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        currentUserId = user.uid;
+
+        // Update sidebar user info
+        const userNameElement = document.getElementById('sidebarUserName');
+        const userAvatarElement = document.getElementById('sidebarUserAvatar');
+
+        if (userNameElement) userNameElement.textContent = user.displayName || user.email;
+
+        if (userAvatarElement) {
+          userAvatarElement.textContent = (user.displayName || user.email).charAt(0).toUpperCase();
+        }
+
+        initNotificationsBadge(user);
+
+        // Load organizations
+        try {
+          // Check if loadOrganizations exists before calling
+          if (typeof loadOrganizations === 'function') {
+            await loadOrganizations(user.uid);
+          } else {
+            console.error('loadOrganizations function not found');
+          }
+
+          if (typeof loadCitiesFilterDropdown === 'function') {
+            loadCitiesFilterDropdown();
+          }
+        } catch (error) {
+          console.error('Error loading dashboard data:', error);
+        }
+      }
+    });
+
+
+    // Helper function for status text
+    function getStatusText(status) {
+      const statusMap = {
+        'pending': 'Bekliyor',
+        'sending': 'Gönderiliyor',
+        'sent': 'Gönderildi',
+        'failed': 'Başarısız',
+        'active': 'Aktif',
+        'passive': 'Pasif',
+        'Onaylama Aşamasında': 'Onaylama Aşamasında'
+      };
+      if (statusMap[status]) return statusMap[status];
+      if (status && status.toLowerCase() === 'pending') return 'Bekliyor';
+      return status;
+    }
+
+
+    // Load representatives into dropdown
+    async function loadRepresentativesDropdown() {
+      try {
+        const representatives = await getRepresentatives(); // Fetch only representatives
+        const modalSelect = document.getElementById('representationName');
+        const filterSelect = document.getElementById('representativeFilter');
+
+        // Clear existing options except the first one for modal
+        modalSelect.innerHTML = '<option value="">Temsilci Seçin</option>';
+
+        // Clear existing options except the first one for filter
+        filterSelect.innerHTML = '<option value="all">Tümü</option>';
+
+        // Clear and populate representatives map
+        representativesMap = {};
+
+        // Add representatives as options
+        representatives.forEach(rep => {
+          const fullName = rep.displayName || `${rep.firstName} ${rep.lastName}`;
+
+          // Store in global map
+          representativesMap[rep.id] = fullName;
+
+          // Modal dropdown - use ID as value
+          const modalOption = document.createElement('option');
+          modalOption.value = rep.id;
+          modalOption.textContent = fullName;
+          modalSelect.appendChild(modalOption);
+
+          // Filter dropdown - use ID as value
+          const filterOption = document.createElement('option');
+          filterOption.value = rep.id;
+          filterOption.textContent = fullName;
+          filterSelect.appendChild(filterOption);
+        });
+      } catch (error) {
+        console.error('Temsilciler yüklenirken hata:', error);
+      }
+    }
+
+    // Load representatives when page loads
+    loadRepresentativesDropdown();
+
+    // Load cities into dropdown
+    async function loadCitiesDropdown() {
+      try {
+        const cities = await getCities();
+        const citySelect = document.getElementById('city');
+
+        // Clear existing options except the first one
+        citySelect.innerHTML = '<option value="">İl Seçin</option>';
+
+        // Add cities as options
+        cities.forEach(city => {
+          const option = document.createElement('option');
+          option.value = city.sehir_id;
+          option.textContent = toTitleCase(city.sehir_adi);
+          option.dataset.cityName = toTitleCase(city.sehir_adi);
+          citySelect.appendChild(option);
+        });
+
+        if (window.cityTomSelect) {
+          window.cityTomSelect.destroy();
+        }
+        window.cityTomSelect = new TomSelect('#city', {
+          create: false,
+          sortField: {
+            field: "text",
+            direction: "asc"
+          },
+          onChange: function(value) {
+            loadDistrictsDropdown(value);
+          }
+        });
+      } catch (error) {
+        console.error('Şehirler yüklenirken hata:', error);
+      }
+    }
+
+    // Load districts based on selected city
+    async function loadDistrictsDropdown(cityId) {
+      try {
+        const districtSelect = document.getElementById('district');
+
+        if (!cityId) {
+          districtSelect.innerHTML = '<option value="">Lütfen önce il seçin</option>';
+          districtSelect.disabled = true;
+          return;
+        }
+
+        districtSelect.disabled = false;
+        districtSelect.innerHTML = '<option value="">İlçe Seçin</option>';
+
+        const districts = await getDistrictsByCityId(cityId);
+
+        // Add districts as options
+        districts.forEach(district => {
+          const option = document.createElement('option');
+          option.value = district.ilce_id;
+          option.textContent = toTitleCase(district.ilce_adi);
+          option.dataset.districtName = toTitleCase(district.ilce_adi);
+          districtSelect.appendChild(option);
+        });
+
+        if (window.districtTomSelect) {
+          window.districtTomSelect.destroy();
+        }
+        window.districtTomSelect = new TomSelect('#district', {
+          create: false,
+          sortField: {
+            field: "text",
+            direction: "asc"
+          }
+        });
+      } catch (error) {
+        console.error('İlçeler yüklenirken hata:', error);
+      }
+    }
+
+    // Load cities when page loads
+    loadCitiesDropdown();
+
+    // Format city/district name to title case (Turkish-aware)
+    // Format city/district name to title case (Turkish-aware)
+    function toTitleCase(str) {
+      if (!str) return '';
+      return str.toLocaleLowerCase('tr-TR').split(' ').map(word =>
+        word.charAt(0).toLocaleUpperCase('tr-TR') + word.slice(1)
+      ).join(' ');
+    }
+
+    // Load cities into filter dropdown
+    async function loadCitiesFilterDropdown() {
+      try {
+        const cities = await getCities();
+        const cityFilter = document.getElementById('cityFilter');
+
+        // Clear existing options except the first one
+        cityFilter.innerHTML = '<option value="all">Tümü</option>';
+
+        // Add cities as options
+        cities.forEach(city => {
+          const option = document.createElement('option');
+          option.value = city.sehir_id;
+          option.textContent = toTitleCase(city.sehir_adi);
+          cityFilter.appendChild(option);
+        });
+
+        if (window.cityFilterTomSelect) {
+          window.cityFilterTomSelect.destroy();
+        }
+        window.cityFilterTomSelect = new TomSelect('#cityFilter', {
+          create: false,
+          sortField: { field: "text", direction: "asc" }
+        });
+      } catch (error) {
+        console.error('Şehirler filtresi yüklenirken hata:', error);
+      }
+    }
+
+    // Load districts for filter based on selected city
+    async function loadDistrictsFilterDropdown(cityId) {
+      try {
+        const districtFilter = document.getElementById('districtFilter');
+        const districtGroup = document.getElementById('districtFilterGroup');
+
+        if (!cityId || cityId === 'all') {
+          districtGroup.style.display = 'none';
+          if (window.districtFilterTomSelect) {
+            window.districtFilterTomSelect.destroy();
+            window.districtFilterTomSelect = null;
+          }
+          districtFilter.innerHTML = '<option value="all">Tümü</option>';
+          return;
+        }
+
+        districtGroup.style.display = '';
+        districtFilter.innerHTML = '<option value="all">Tümü</option>';
+
+        const districts = await getDistrictsByCityId(cityId);
+
+        // Add districts as options
+        districts.forEach(district => {
+          const option = document.createElement('option');
+          option.value = district.ilce_id;
+          option.textContent = toTitleCase(district.ilce_adi);
+          districtFilter.appendChild(option);
+        });
+
+        if (window.districtFilterTomSelect) {
+          window.districtFilterTomSelect.destroy();
+        }
+        window.districtFilterTomSelect = new TomSelect('#districtFilter', {
+          create: false,
+          sortField: { field: "text", direction: "asc" }
+        });
+      } catch (error) {
+        console.error('İlçeler filtresi yüklenirken hata:', error);
+      }
+    }
+
+    // City filter change event listener
+    document.getElementById('cityFilter').addEventListener('change', (e) => {
+      const cityId = e.target.value;
+      loadDistrictsFilterDropdown(cityId);
+      activeOrgFilters.city = cityId;
+      activeOrgFilters.district = 'all'; // ilçeyi sıfırla
+      if (window.districtFilterTomSelect) {
+        window.districtFilterTomSelect.setValue('all', true);
+      } else {
+        document.getElementById('districtFilter').value = 'all';
+      }
+      resetAndLoadOrganizations();
+    });
+
+    // District filter change event listener
+    document.getElementById('districtFilter').addEventListener('change', (e) => {
+      activeOrgFilters.district = e.target.value;
+      resetAndLoadOrganizations();
+    });
+
+    // Load cities filter when page loads
+    loadCitiesFilterDropdown();
+
+    // The following block is replaced by the provided instruction
+    // onAuthStateChanged(auth, async (user) => {
+    //   if (user) {
+    //     console.log('Kullanıcı bilgileri yükleniyor:', user);
+
+    //     // Update sidebar user info
+    //     const userNameEl = document.getElementById('sidebarUserName');
+    //     const userAvatarEl = document.getElementById('sidebarUserAvatar');
+
+    //     if (userNameEl) userNameEl.textContent = user.displayName || 'Kullanıcı';
+
+    //     const initial = (user.displayName || user.email).charAt(0).toUpperCase();
+    //     if (userAvatarEl) userAvatarEl.textContent = initial;
+
+    //     // Set current user ID for Firebase operations
+    //     currentUserId = user.uid;
+
+
+    //   }
+    // });
+
+    // Start of the replacement block from the instruction
+    // This assumes the original content was part of a larger script block
+    // and the instruction provides the full script block to replace the existing one.
+    // Given the context, it seems the instruction wants to replace the entire
+    // script block that contains the onAuthStateChanged listener.
+    // However, since I only have a snippet, I will replace the onAuthStateChanged
+    // block and assume the imports and initDashboard() call should be placed
+    // at the top of the script, which is not fully provided in the original content.
+    // I will insert the new onAuthStateChanged block and the initNotifications call.
+
+    // Assuming the imports and initDashboard() call would be at the very top of the script,
+    // which is not included in the provided content snippet.
+    // I will insert the new onAuthStateChanged block and the initNotifications call
+    // where the old onAuthStateChanged block was.
+
+    // The instruction implies a full script replacement, but I can only modify the provided snippet.
+    // I will insert the new onAuthStateChanged block and the initNotifications call.
+    // The imports and initDashboard() call are typically at the top of the script.
+    // Since the provided content starts mid-file, I'll place the new onAuthStateChanged
+    // block here and add a comment about the imports.
+
+    // NOTE: The following block is a replacement for the onAuthStateChanged listener
+    // and assumes necessary imports (logout, initDashboard, auth, onAuthStateChanged, initNotifications)
+    // are handled at the top of the script file.
+    // The `initDashboard()` call should also be at the top level of the script.
+
+    // Check auth state
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        // Update sidebar user info
+        const userNameEl = document.getElementById('sidebarUserName');
+        const userAvatarEl = document.getElementById('sidebarUserAvatar');
+
+        if (userNameEl) userNameEl.textContent = user.displayName || user.email;
+        if (userAvatarEl) userAvatarEl.textContent = (user.displayName || user.email).charAt(0).toUpperCase();
+      } else {
+        window.location.href = '/';
+      }
+    });
+
+    const logoutBtn = document.getElementById('sidebarLogoutBtn');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', () => {
+        logout();
+      });
+    }
+
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebar = document.getElementById('sidebar');
+    const mainContent = document.getElementById('mainContent');
+
+    menuToggle.addEventListener('click', () => {
+      sidebar.classList.toggle('collapsed');
+      mainContent.classList.toggle('expanded');
+    });
+
+    // Modal İşlemleri
+    const modal = document.getElementById('organizationModal');
+    const addBtn = document.getElementById('fabAddOrganization');
+    const closeBtn = document.getElementById('closeModal');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const organizationForm = document.getElementById('organizationForm');
+    const formMessage = document.getElementById('formMessage');
+
+    function openModal() {
+      modal.classList.add('active');
+      organizationForm.reset();
+      formMessage.innerHTML = '';
+    }
+
+    function closeModal() {
+      modal.classList.remove('active');
+      organizationForm.reset();
+      formMessage.innerHTML = '';
+    }
+
+    function showMessage(message, type) {
+      const className = type === 'success' ? 'success-message' : 'error-message-modal';
+      formMessage.innerHTML = `<div class="${className}">${message}</div>`;
+
+      if (type === 'success') {
+        setTimeout(() => {
+          closeModal();
+        }, 2000);
+      }
+    }
+
+    addBtn.addEventListener('click', openModal);
+    closeBtn.addEventListener('click', closeModal);
+    cancelBtn.addEventListener('click', closeModal);
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        closeModal();
+      }
+    });
+
+    organizationForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const saveBtn = document.getElementById('saveBtn');
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Kaydediliyor...';
+      formMessage.innerHTML = '';
+
+      try {
+        const citySelect = document.getElementById('city');
+        const districtSelect = document.getElementById('district');
+        const cityOption = citySelect.options[citySelect.selectedIndex];
+        const districtOption = districtSelect.options[districtSelect.selectedIndex];
+
+        const repFirstName = document.getElementById('representativeFirstName').value.trim();
+        const repLastName = document.getElementById('representativeLastName').value.trim();
+        const combinedRepName = repLastName ? `${repFirstName} ${repLastName}` : repFirstName;
+
+        const organizationData = {
+          companyName: document.getElementById('companyName').value.trim(),
+          representativeName: combinedRepName,
+          email: document.getElementById('email').value.trim(),
+          phone: document.getElementById('phone').value.trim(),
+          representativeId: document.getElementById('representationName').value.trim(),
+          status: document.getElementById('status').value,
+          aboutFirm: document.getElementById('aboutFirm').value.trim(),
+          website: document.getElementById('website').value.trim(),
+          instagram: document.getElementById('instagram').value.trim().replace(/^@/, ''),
+          facebook: document.getElementById('facebook').value.trim().replace(/^@/, ''),
+          twitter: document.getElementById('twitter').value.trim().replace(/^@/, ''),
+          cityId: citySelect.value,
+          cityName: cityOption ? cityOption.dataset.cityName || '' : '',
+          districtId: districtSelect.value,
+          districtName: districtOption ? districtOption.dataset.districtName || '' : ''
+        };
+
+        if (organizationData.email && organizationData.email !== '') {
+          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+          if (!emailRegex.test(organizationData.email)) {
+            throw new Error('Geçerli bir e-posta adresi girin');
+          }
+        }
+
+        const newOrg = await addOrganization(organizationData);
+
+        // showMessage('Organizasyon başarıyla eklendi!', 'success');
+        console.log('Organizasyon başarıyla eklendi');
+
+        closeModal();
+        showToast('Organizasyon başarıyla eklendi', 'success');
+
+        // Metrik cache sıfırla ve yeniden hesapla
+        orgMetricsCache = null;
+        loadAndCacheOrgMetrics();
+
+        // Full list refresh from DB
+        await loadOrganizations();
+
+        // Force filter re-apply after load
+        applyFilters();
+      } catch (error) {
+        console.error('Organizasyon ekleme hatası:', error);
+        showMessage(error.message || 'Bir hata oluştu. Lütfen tekrar deneyin.', 'error');
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Kaydet';
+      }
+    });
+
+    // Organizasyon Listeleme
+    window.allOrganizations = []; // Expose for AI Assistant
+    let allOrganizations = window.allOrganizations;
+    let filteredOrganizations = [];
+
+    // Pagination state
+    let lastOrgDoc = null;
+    let hasMoreOrgs = true;
+    let isLoadingOrgs = false;
+    let loadAllMode = false;
+
+    function updateLoadAllToggleUI(active) {
+      const track = document.getElementById('loadAllTrack');
+      const thumb = document.getElementById('loadAllThumb');
+      const label = document.getElementById('loadAllLabel');
+      if (track) track.style.background = active ? '#f59e0b' : '#d1d5db';
+      if (thumb) thumb.style.left = active ? '15px' : '2px';
+      if (label) {
+        label.style.borderColor = active ? '#fcd34d' : '#e0e0e0';
+        label.style.background = active ? '#fffbeb' : 'white';
+      }
+    }
+
+    // Firebase-side active filter state
+    let activeOrgFilters = { status: 'all', representative: 'all', city: 'all', district: 'all' };
+
+    // Metrics cache (hesaplanır, sayfa yenilenene kadar sabit kalır)
+    let orgMetricsCache = null;
+
+    // IntersectionObserver - son kart görününce yeni sayfa yükle
+    const orgsObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && hasMoreOrgs && !isLoadingOrgs) {
+          loadMoreOrganizations();
+        }
+      });
+    }, { rootMargin: '200px' });
+
+    function setupOrgsObserver() {
+      orgsObserver.disconnect();
+      if (!hasMoreOrgs) return;
+      const cards = document.querySelectorAll('#organizationsGrid .organization-card');
+      if (cards.length === 0) return;
+      orgsObserver.observe(cards[cards.length - 1]);
+    }
+
+    function showOrgsLoadingBar(show) {
+      const bar = document.getElementById('orgsLoadingBar');
+      if (bar) bar.style.display = show ? 'flex' : 'none';
+    }
+
+    function createOrganizationCard(org) {
+      const socialLinks = [];
+      if (org.website) {
+        socialLinks.push(`<a href="${org.website}" target="_blank" class="social-link" title="Web Sitesi">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+        </a>`);
+      }
+      if (org.instagram) {
+        socialLinks.push(`<a href="https://instagram.com/${org.instagram.replace('@', '')}" target="_blank" class="social-link" title="Instagram">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+          </svg>
+        </a>`);
+      }
+      if (org.facebook) {
+        socialLinks.push(`<a href="https://facebook.com/${org.facebook.replace('@', '')}" target="_blank" class="social-link" title="Facebook">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
+          </svg>
+        </a>`);
+      }
+      if (org.twitter) {
+        socialLinks.push(`<a href="https://twitter.com/${org.twitter.replace('@', '')}" target="_blank" class="social-link" title="X (Twitter)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"></path>
+          </svg>
+        </a>`);
+      }
+
+      return `
+        <div class="organization-card" data-org-id="${org.id}" onclick="handleCardClick(event, '${org.id}')" style="cursor: pointer;">
+          <input type="checkbox" class="org-checkbox" data-org-id="${org.id}" style="display: none;" onchange="toggleOrgSelection('${org.id}')">
+          <div class="card-header" style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div style="flex: 1;">
+              <h3 class="card-title">${org.companyName}</h3>
+              <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px;">
+                <span class="status-badge ${org.status}">${getStatusText(org.status)}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-info">
+            <div class="info-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+              <span><span class="info-label">Temsilci:</span> ${org.representativeName}</span>
+            </div>
+            ${org.cityName && org.districtName ? `
+            <div class="info-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              <span><span class="info-label">İl/İlçe:</span> ${org.cityName} / ${org.districtName}</span>
+            </div>
+            ` : ''}
+            <div class="info-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                <polyline points="22,6 12,13 2,6"></polyline>
+              </svg>
+              <span><span class="info-label">Mail:</span> ${org.email}</span>
+            </div>
+            <div class="info-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+              </svg>
+              <span><span class="info-label">Telefon:</span> ${org.phone}</span>
+            </div>
+            ${org.representativeId && representativesMap[org.representativeId] ? `
+            <div class="info-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+              <span><span class="info-label">National CRM Temsilcisi:</span> ${representativesMap[org.representativeId]}</span>
+            </div>
+            ` : ''}
+            ${socialLinks.length > 0 ? `
+            <div class="info-item social-links">
+              ${socialLinks.join('')}
+            </div>
+            ` : ''}
+          </div>
+          ${org.aboutFirm ? `
+          <div class="card-about">
+            <p class="about-text" id="about-${org.id}">${org.aboutFirm}</p>
+            ${org.aboutFirm.length > 150 ? `
+            <button class="read-more-btn" onclick="toggleAbout('${org.id}')">Devamını Oku</button>
+            ` : ''}
+          </div>
+          ` : ''}
+
+          <div class="card-footer" style="display:flex; gap:10px; align-items:center;">
+            <a href="/organizations/detail.html?id=${org.id}" class="btn-detail" style="flex:1; position:relative; z-index:10;">Detay</a>
+          </div>
+        </div>
+      `;
+    }
+
+    // Row click handler
+    window.handleCardClick = function (event, orgId) {
+      if (!selectionMode) return;
+      // Ignore interactive elements
+      if (event.target.type === 'checkbox'
+        || event.target.closest('button')
+        || event.target.closest('a')
+        || event.target.closest('.social-link')) return;
+
+      const cb = document.querySelector(`.org-checkbox[data-org-id="${orgId}"]`);
+      if (cb) cb.click();
+    };
+
+    function renderOrganizations(organizations) {
+      const grid = document.getElementById('organizationsGrid');
+      const resultsCount = document.getElementById('resultsCount');
+
+      resultsCount.textContent = organizations.length + (hasMoreOrgs ? '+' : '');
+
+      if (organizations.length === 0) {
+        const searchTerm = document.getElementById('searchInput')?.value || '';
+        if (searchTerm.length === 1) {
+          grid.innerHTML = `<div class="empty-state"><p>Arama için en az 2 karakter girin.</p></div>`;
+        } else if (!hasMoreOrgs) {
+          grid.innerHTML = `
+            <div class="empty-state">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+              <h3>Sonuç bulunamadı</h3>
+              <p>Arama kriterlerinize uygun organizasyon bulunamadı</p>
+            </div>
+          `;
+        }
+        setupOrgsObserver();
+        return;
+      }
+
+      grid.innerHTML = organizations.map(org => createOrganizationCard(org)).join('');
+
+
+      if (selectionMode) {
+        const checkboxes = document.querySelectorAll('.org-checkbox');
+        checkboxes.forEach(cb => {
+          cb.style.display = 'block';
+          if (selectedOrgs.has(cb.getAttribute('data-org-id'))) cb.checked = true;
+        });
+      }
+
+      // Son kartı izle
+      setupOrgsObserver();
+    }
+
+
+
+    // Metrikler için tüm org'ları bir kez yükle, cache'le (sabit)
+    async function loadAndCacheOrgMetrics() {
+      try {
+        const snapshot = await getDocs(collection(db, 'organizations'));
+        const now = new Date();
+        let total = 0, active = 0, inactive = 0, thisMonth = 0;
+        snapshot.forEach(d => {
+          const org = d.data();
+          total++;
+          if (org.status === 'active') active++;
+          if (org.status === 'inactive') inactive++;
+          if (org.createdAt) {
+            const date = typeof org.createdAt.toDate === 'function' ? org.createdAt.toDate() : new Date(org.createdAt);
+            if (date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear()) thisMonth++;
+          }
+        });
+        orgMetricsCache = { total, active, inactive, thisMonth };
+        window.orgMetricsCache = orgMetricsCache;
+        renderOrgMetrics();
+      } catch (e) { console.error('Org metrics yükleme hatası:', e); }
+    }
+
+    function renderOrgMetrics() {
+      if (!orgMetricsCache) return;
+      document.getElementById('metricTotal').textContent = orgMetricsCache.total;
+      document.getElementById('metricThisMonth').textContent = orgMetricsCache.thisMonth;
+      document.getElementById('metricActive').textContent = orgMetricsCache.active;
+      document.getElementById('metricPassive').textContent = orgMetricsCache.inactive;
+    }
+
+    function updateMetrics() {
+      // Eski çağrılar için uyumluluk - sadece cache'den render et
+      if (orgMetricsCache) renderOrgMetrics();
+    }
+
+    async function resetAndLoadOrganizations() {
+      lastOrgDoc = null;
+      hasMoreOrgs = true;
+      allOrganizations = [];
+      window.allOrganizations = allOrganizations;
+      const loadingOverlay = document.getElementById('loadingOverlay');
+      const organizationsGrid = document.getElementById('organizationsGrid');
+      if (loadingOverlay) loadingOverlay.classList.add('active');
+      if (organizationsGrid) organizationsGrid.classList.add('hidden');
+      await loadMoreOrganizations();
+      if (loadingOverlay) loadingOverlay.classList.remove('active');
+      if (organizationsGrid) organizationsGrid.classList.remove('hidden');
+    }
+
+    async function loadMoreOrganizations() {
+      if (isLoadingOrgs || !hasMoreOrgs) return;
+      isLoadingOrgs = true;
+      showOrgsLoadingBar(true);
+
+      try {
+        // Firebase-side equality filters
+        const constraints = [];
+        if (activeOrgFilters.representative !== 'all') {
+          constraints.push(where('representativeId', '==', activeOrgFilters.representative));
+        }
+        if (activeOrgFilters.status !== 'all') {
+          constraints.push(where('status', '==', activeOrgFilters.status));
+        }
+        if (activeOrgFilters.city !== 'all') {
+          constraints.push(where('cityId', '==', activeOrgFilters.city));
+        }
+        if (activeOrgFilters.district !== 'all') {
+          constraints.push(where('districtId', '==', activeOrgFilters.district));
+        }
+        // Filtre yoksa normal createdAt sırasıyla yükle
+        if (constraints.length === 0) {
+          constraints.push(orderBy('createdAt', 'desc'));
+        }
+        if (!loadAllMode) {
+          constraints.push(limit(PAGE_SIZE));
+          if (lastOrgDoc) constraints.push(startAfter(lastOrgDoc));
+        }
+
+        const q = query(collection(db, 'organizations'), ...constraints);
+        const snapshot = await getDocs(q);
+
+        if (!snapshot.empty) {
+          lastOrgDoc = snapshot.docs[snapshot.docs.length - 1];
+          snapshot.docs.forEach(d => allOrganizations.push({ id: d.id, ...d.data() }));
+        }
+        hasMoreOrgs = loadAllMode ? false : (!snapshot.empty && snapshot.docs.length === PAGE_SIZE);
+
+        applyFilters();
+      } catch (error) {
+        console.error('Organizasyonlar yüklenirken hata:', error);
+        const organizationsGrid = document.getElementById('organizationsGrid');
+        if (organizationsGrid) organizationsGrid.innerHTML = `<div class="empty-state"><h3>Bir hata oluştu</h3><p>Organizasyonlar yüklenirken bir sorun oluştu</p></div>`;
+      } finally {
+        // ÖNEMLİ: isLoadingOrgs finally'de sıfırlanır
+        isLoadingOrgs = false;
+        showOrgsLoadingBar(false);
+      }
+
+      // finally'den sonra: observer'ı yeniden kur (isLoadingOrgs artık false)
+      // → son kart hâlâ görünürse callback anında tetiklenir ve yükleme devam eder
+      setupOrgsObserver();
+
+      // Yeterli sonuç yoksa recursive yükle
+      if (filteredOrganizations.length < PAGE_SIZE && hasMoreOrgs) {
+        await loadMoreOrganizations();
+      }
+    }
+
+    // Eski loadOrganizations artık resetAndLoadOrganizations'ı çağırır
+    async function loadOrganizations() {
+      await resetAndLoadOrganizations();
+    }
+
+    // Filtreleme: city/district/eventStatus/status/representative Firebase'de,
+    // sadece metin araması ve sıralama burada yapılır
+    function applyFilters() {
+      const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+      const sortFilter = document.getElementById('sortFilter').value;
+
+      // 1 karakter aramasında bekleme
+      if (searchTerm.length === 1) { filteredOrganizations = []; renderOrganizations([]); return; }
+
+      let filtered = [...allOrganizations];
+
+      // Metin araması (Firebase fulltext desteklemez — client-side)
+      if (searchTerm.length >= 2) {
+        filtered = filtered.filter(org => {
+          const companyName = (org.companyName || '').toLowerCase();
+          const representativeName = (org.representativeName || '').toLowerCase();
+          const nationalRepName = (org.representativeId && representativesMap[org.representativeId] ? representativesMap[org.representativeId] : '').toLowerCase();
+          const cityName = (org.cityName || '').toLowerCase();
+          const districtName = (org.districtName || '').toLowerCase();
+          const email = (org.email || '').toLowerCase();
+          const phone = (org.phone || '').toLowerCase();
+          const aboutFirm = (org.aboutFirm || '').toLowerCase();
+          return companyName.includes(searchTerm) || representativeName.includes(searchTerm) ||
+            nationalRepName.includes(searchTerm) || cityName.includes(searchTerm) ||
+            districtName.includes(searchTerm) || email.includes(searchTerm) ||
+            phone.includes(searchTerm) || aboutFirm.includes(searchTerm);
+        });
+      }
+
+      // Sıralama (client-side)
+      if (sortFilter === 'newest') {
+        filtered.sort((a, b) => { const dA = a.createdAt?.toDate?.() || new Date(0); const dB = b.createdAt?.toDate?.() || new Date(0); return dB - dA; });
+      } else if (sortFilter === 'oldest') {
+        filtered.sort((a, b) => { const dA = a.createdAt?.toDate?.() || new Date(0); const dB = b.createdAt?.toDate?.() || new Date(0); return dA - dB; });
+      } else if (sortFilter === 'az') {
+        filtered.sort((a, b) => a.companyName.localeCompare(b.companyName, 'tr'));
+      } else if (sortFilter === 'za') {
+        filtered.sort((a, b) => b.companyName.localeCompare(a.companyName, 'tr'));
+      }
+
+      filteredOrganizations = filtered;
+      renderOrganizations(filteredOrganizations);
+
+      // Filtre sonrası yeterli kayıt yoksa devam et
+      if (filtered.length < PAGE_SIZE && hasMoreOrgs && !isLoadingOrgs) {
+        loadMoreOrganizations();
+      }
+    }
+
+    // Arama - min 2 karakter
+    const searchInput = document.getElementById('searchInput');
+    searchInput.addEventListener('input', () => {
+      const val = searchInput.value;
+      if (val.length === 0 || val.length >= 2) applyFilters();
+      else if (val.length === 1) { filteredOrganizations = []; renderOrganizations([]); }
+    });
+
+    // Status ve representative Firebase-side → değişince sıfırdan yükle
+    document.getElementById('statusFilter').addEventListener('change', () => {
+      activeOrgFilters.status = document.getElementById('statusFilter').value;
+      resetAndLoadOrganizations();
+    });
+    document.getElementById('representativeFilter').addEventListener('change', () => {
+      activeOrgFilters.representative = document.getElementById('representativeFilter').value;
+      resetAndLoadOrganizations();
+    });
+    // Sıralama değişince Firestore'dan sıfırdan yükle
+    document.getElementById('sortFilter').addEventListener('change', () => resetAndLoadOrganizations());
+
+    // Clear search button
+    document.getElementById('clearSearchBtn').addEventListener('click', () => {
+      document.getElementById('searchInput').value = '';
+      applyFilters();
+    });
+
+    // Clear all filters button
+    document.getElementById('clearFiltersBtn').addEventListener('click', () => {
+      document.getElementById('statusFilter').value = 'all';
+      document.getElementById('representativeFilter').value = 'all';
+      if (window.cityFilterTomSelect) window.cityFilterTomSelect.setValue('all', true);
+      else document.getElementById('cityFilter').value = 'all';
+      if (window.districtFilterTomSelect) window.districtFilterTomSelect.setValue('all', true);
+      else document.getElementById('districtFilter').value = 'all';
+      document.getElementById('districtFilterGroup').style.display = 'none';
+      document.getElementById('sortFilter').value = 'newest';
+      document.getElementById('searchInput').value = '';
+      // Firebase filter state'i sıfırla
+      activeOrgFilters = { status: 'all', representative: 'all', city: 'all', district: 'all' };
+      resetAndLoadOrganizations();
+    });
+
+    // Tümünü yükle toggle
+    const loadAllToggle = document.getElementById('loadAllToggle');
+    if (loadAllToggle) {
+      loadAllToggle.addEventListener('change', () => {
+        loadAllMode = loadAllToggle.checked;
+        updateLoadAllToggleUI(loadAllToggle.checked);
+        resetAndLoadOrganizations();
+      });
+    }
+
+    // Devamını Oku/Gizle fonksiyonu
+    window.toggleAbout = function (orgId) {
+      const aboutText = document.getElementById(`about-${orgId}`);
+      const button = event.target;
+
+      if (aboutText.classList.contains('expanded')) {
+        aboutText.classList.remove('expanded');
+        button.textContent = 'Devamını Oku';
+      } else {
+        aboutText.classList.add('expanded');
+        button.textContent = 'Daha Az Göster';
+      }
+    };
+
+    // Selection System
+    let selectionMode = false;
+    let selectedOrgs = new Set();
+
+    // Toggle selection mode
+    document.getElementById('selectModeBtn').addEventListener('click', () => {
+      selectionMode = !selectionMode;
+      const selectBtn = document.getElementById('selectModeBtn');
+      const selectionActions = document.getElementById('selectionActions');
+      const checkboxes = document.querySelectorAll('.org-checkbox');
+
+      if (selectionMode) {
+        updateSelectButtonText(); // Initial update
+        selectBtn.style.background = '#FEF2F2';
+        selectBtn.style.color = '#DC2626';
+        selectBtn.style.borderColor = '#FECACA';
+        selectionActions.style.display = 'flex';
+
+        // Show all checkboxes
+        checkboxes.forEach(cb => {
+          cb.style.display = 'block';
+        });
+      } else {
+        selectBtn.textContent = 'Seç';
+        selectBtn.style.background = '#F3F4F6';
+        selectBtn.style.color = '#4B5563';
+        selectBtn.style.borderColor = '#E5E7EB';
+        selectionActions.style.display = 'none';
+
+        // Hide all checkboxes and uncheck
+        checkboxes.forEach(cb => {
+          cb.style.display = 'none';
+          cb.checked = false;
+        });
+
+        // Clear selection
+        selectedOrgs.clear();
+        updateDownloadButton();
+      }
+    });
+
+    // Helper to update button text
+    window.updateSelectButtonText = function () {
+      const selectBtn = document.getElementById('selectModeBtn');
+      if (selectBtn && selectionMode) {
+        const count = selectedOrgs.size;
+        selectBtn.textContent = `${count} Seçildi (İptal)`;
+      }
+    };
+
+    // Toggle individual organization selection
+    window.toggleOrgSelection = function (orgId) {
+      const checkbox = document.querySelector(`.org-checkbox[data-org-id="${orgId}"]`);
+
+      if (checkbox.checked) {
+        selectedOrgs.add(orgId);
+      } else {
+        selectedOrgs.delete(orgId);
+      }
+
+      updateDownloadButton();
+      updateSelectButtonText();
+    };
+
+    // Select all organizations
+    document.getElementById('selectAllOrgsBtn').addEventListener('click', () => {
+      const checkboxes = document.querySelectorAll('.org-checkbox');
+      const selectAllBtn = document.getElementById('selectAllOrgsBtn');
+
+      // Check if all are selected
+      const allSelected = selectedOrgs.size === filteredOrganizations.length;
+
+      if (allSelected) {
+        // Deselect all
+        checkboxes.forEach(cb => {
+          cb.checked = false;
+        });
+        selectedOrgs.clear();
+        selectAllBtn.textContent = 'Tümünü Seç';
+      } else {
+        // Select all
+        checkboxes.forEach(cb => {
+          cb.checked = true;
+          selectedOrgs.add(cb.getAttribute('data-org-id'));
+        });
+        selectAllBtn.textContent = 'Seçimi Kaldır';
+      }
+
+      updateDownloadButton();
+      updateSelectButtonText();
+    });
+
+    // Delete selected organizations
+    const deleteSelectedBtn = document.getElementById('deleteSelectedBtn');
+    if (deleteSelectedBtn) {
+      deleteSelectedBtn.addEventListener('click', async () => {
+        if (selectedOrgs.size === 0) return;
+
+        if (!confirm(`${selectedOrgs.size} adet organizasyonu silmek istediğinize emin misiniz? Bu işlem geri alınamaz.`)) {
+          return;
+        }
+
+        try {
+          const loadingOverlay = document.getElementById('loadingOverlay');
+          loadingOverlay.classList.add('active');
+
+          const deletePromises = Array.from(selectedOrgs).map(id => deleteOrganization(id));
+          await Promise.all(deletePromises);
+
+          showToast(`${selectedOrgs.size} organizasyon başarıyla silindi.`, 'success');
+
+          // Reset selection
+          selectedOrgs.clear();
+          selectionMode = false;
+
+          // Reset UI
+          document.getElementById('selectModeBtn').click(); // Toggle off
+
+          // Metrik cache sıfırla ve yeniden hesapla
+          orgMetricsCache = null;
+          loadAndCacheOrgMetrics();
+
+          // Reload list
+          await loadOrganizations();
+
+        } catch (error) {
+          console.error('Toplu silme hatası:', error);
+          showToast('Organizasyonlar silinirken bir hata oluştu.', 'error');
+          // Hide loading spinner if error
+          document.getElementById('loadingOverlay').classList.remove('active');
+        }
+      });
+    }
+
+    // Update download button state
+    function updateDownloadButton() {
+      const downloadBtn = document.getElementById('downloadOrgsBtn');
+      const selectAllBtn = document.getElementById('selectAllOrgsBtn');
+
+      if (selectedOrgs.size > 0) {
+        downloadBtn.disabled = false;
+        downloadBtn.innerHTML = `
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Bilgileri İndir (${selectedOrgs.size})
+        `;
+      } else {
+        downloadBtn.disabled = true;
+        downloadBtn.innerHTML = `
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Bilgileri İndir
+        `;
+      }
+
+      // Update select all button text
+      if (selectedOrgs.size === filteredOrganizations.length && filteredOrganizations.length > 0) {
+        selectAllBtn.textContent = 'Seçimi Kaldır';
+      } else {
+        selectAllBtn.textContent = 'Tümünü Seç';
+      }
+    }
+
+    // Toggle Export Dropdown
+    const downloadBtn = document.getElementById('downloadOrgsBtn');
+    const exportDropdown = document.getElementById('exportDropdown');
+
+    downloadBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      exportDropdown.style.display = exportDropdown.style.display === 'block' ? 'none' : 'block';
+    });
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!downloadBtn.contains(e.target) && !exportDropdown.contains(e.target)) {
+        exportDropdown.style.display = 'none';
+      }
+    });
+
+    // Handle export options
+    document.querySelectorAll('.export-option').forEach(option => {
+      option.addEventListener('click', () => {
+        const format = option.getAttribute('data-format');
+        exportData(format);
+        exportDropdown.style.display = 'none';
+      });
+    });
+
+    // Main Export Function
+    function exportData(format) {
+      let dataToExport = [];
+
+      if (selectedOrgs.size > 0) {
+        // Get selected organization objects
+        dataToExport = allOrganizations.filter(org => selectedOrgs.has(org.id));
+      } else {
+        // No selection: Ask to export all FILTERED organizations
+        if (filteredOrganizations.length === 0) {
+          alert('İndirilecek organizasyon bulunamadı.');
+          return;
+        }
+
+        const confirmExport = confirm(`Herhangi bir seçim yapmadınız. Listelenen ${filteredOrganizations.length} organizasyonun tamamı ${format.toUpperCase()} formatında indirilsin mi?`);
+        if (!confirmExport) return;
+
+        dataToExport = filteredOrganizations;
+      }
+
+      // Format data for Excel/CSV
+      const formattedData = dataToExport.map(org => {
+        // Format status
+        let statusText = 'Bilinmiyor';
+        switch (org.status) {
+          case 'active': statusText = 'Aktif'; break;
+          case 'inactive': statusText = 'Pasif'; break;
+          case 'pending': statusText = 'Onay Bekliyor'; break;
+        }
+
+        // Format date
+        let dateStr = '-';
+        if (org.createdAt) {
+          const date = org.createdAt.toDate ? org.createdAt.toDate() : new Date(org.createdAt);
+          dateStr = date.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        }
+
+        return {
+          'Firma Adı': org.companyName || '-',
+          'Yetkili Kişi': org.representativeName || '-',
+          'Telefon': org.phone || '-',
+          'E-posta': org.email || '-',
+          'İl': org.cityName || '-',
+          'İlçe': org.districtName || '-',
+          'National CRM Temsilcisi': (org.representativeId && representativesMap[org.representativeId]) ? representativesMap[org.representativeId] : '-',
+          'Durum': statusText,
+          'Web Sitesi': org.website || '-',
+          'Kayıt Tarihi': dateStr,
+          'Hakkında': org.aboutFirm || '-'
+        };
+      });
+
+      const dateStr = new Date().toISOString().split('T')[0];
+      const fileName = `National_CRM_Organizasyonlar_${dateStr}`;
+
+      if (format === 'xlsx') {
+        const ws = XLSX.utils.json_to_sheet(formattedData);
+        // Adjust column widths
+        const colWidths = [
+          { wch: 30 }, { wch: 20 }, { wch: 15 }, { wch: 25 }, { wch: 15 },
+          { wch: 15 }, { wch: 20 }, { wch: 15 }, { wch: 25 }, { wch: 15 },
+          { wch: 15 }, { wch: 20 }, { wch: 50 }
+        ];
+        ws['!cols'] = colWidths;
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Organizasyonlar");
+        XLSX.writeFile(wb, `${fileName}.xlsx`);
+
+      } else if (format === 'csv') {
+        const ws = XLSX.utils.json_to_sheet(formattedData);
+        const csv = XLSX.utils.sheet_to_csv(ws);
+        const blob = new Blob([new Uint8Array([0xEF, 0xBB, 0xBF]), csv], { type: 'text/csv;charset=utf-8;' }); // BOM for UTF-8 handling
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${fileName}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+      } else if (format === 'json') {
+        const jsonData = JSON.stringify(formattedData, null, 2);
+        const blob = new Blob([jsonData], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${fileName}.json`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+
+      if (selectedOrgs.size > 0) {
+        alert(`${selectedOrgs.size} seçili organizasyon ${format.toUpperCase()} olarak indirildi!`);
+      } else {
+        alert(`${dataToExport.length} organizasyon ${format.toUpperCase()} olarak indirildi!`);
+      }
+    }
+
+    // Sayfa yüklendiğinde organizasyonları getir + metrikler bir kez yükle
+    loadAndCacheOrgMetrics();
+    loadOrganizations();
+  </script>
+    <!-- AI Chat Sidebar (Moved to end for better z-index reliability) -->
+    <style>
+        #aiAnalysisModal { 
+            display: none; 
+            opacity: 0; 
+            transition: opacity 0.3s ease; 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.5); z-index: 999999;
+            justify-content: flex-end; align-items: stretch;
+        }
+        #aiAnalysisModal.active { display: flex !important; opacity: 1; }
+        #aiAnalysisModalContent { 
+            transform: translateX(100%); 
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), width 0.3s ease; 
+        }
+        #aiAnalysisModal.active #aiAnalysisModalContent { transform: translateX(0); }
+        .ai-sidebar-full { width: 95vw !important; max-width: 95vw !important; }
+        .ai-quick-reply:hover { background: #e2e8f0 !important; color: #0f172a !important; border-color: #94a3b8 !important; }
+    </style>
+    <div id="aiAnalysisModal">
+        <div id="aiAnalysisModalContent" style="width: 400px; max-width: 90vw; height: 100vh; min-height: 100vh; margin: 0; display: flex; flex-direction: column; padding: 0; overflow: hidden; border-radius: 0; box-shadow: -5px 0 25px rgba(0,0,0,0.15); position: absolute; right: 0; background: white;">
+            <!-- Header -->
+            <div style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;">
+                <h2 style="margin: 0; color: white; display: flex; align-items: center; gap: 10px; font-size: 16px;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2">
+                        <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
+                        <circle cx="12" cy="12" r="4"></circle>
+                    </svg>
+                    AI Analiz Asistanı
+                </h2>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <button id="toggleAiFullscreen" title="Tam Ekran" style="background: none; border: none; color: #94a3b8; cursor: pointer; padding: 5px; display: flex; align-items: center; transition: color 0.2s;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg>
+                    </button>
+                    <button id="closeAiModal" style="background: none; border: none; color: #94a3b8; font-size: 24px; cursor: pointer; line-height: 1; padding: 5px; transition: color 0.2s;">&times;</button>
+                </div>
+            </div>
+
+            <!-- Performance Stats Bar (Only shown for performance analysis) -->
+            <div id="aiPerfStatsBar" style="background: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 10px 20px; display: none; gap: 15px; font-size: 11px; color: #64748b; flex-shrink: 0;">
+                <div style="display: flex; align-items: center; gap: 5px;">
+                    <span style="width: 6px; height: 6px; border-radius: 50%; background: #22c55e;"></span>
+                    <span id="aiPerfTotalRep">Analiz ediliyor...</span>
+                </div>
+            </div>
+
+            <!-- Context Details (Shown for individual org analysis) -->
+            <div id="aiLeadContextBox" style="background: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 15px; flex-shrink: 0; font-size: 12px; color: #475569; display: flex; flex-direction: column; gap: 8px; max-height: 35vh; overflow-y: auto;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <strong id="aiLeadCompanyName" style="color: #0f172a; font-size: 14px;">Firma Adı</strong>
+                    <span id="aiLeadStatus" style="padding: 2px 8px; border-radius: 12px; font-weight: 600; font-size: 10px;"></span>
+                </div>
+                <div style="display: flex; gap: 15px; margin-top: 4px; flex-wrap: wrap;">
+                    <div style="display: flex; align-items: center; gap: 5px;" title="Yetkili"><span style="color:#94a3b8">👤</span> <span id="aiLeadManager"></span></div>
+                    <div style="display: flex; align-items: center; gap: 5px;" title="Telefon"><span style="color:#94a3b8">📞</span> <span id="aiLeadPhone"></span></div>
+                    <div style="display: flex; align-items: center; gap: 5px;" title="Konum"><span style="color:#94a3b8">📍</span> <span id="aiLeadLocation"></span></div>
+                    <div style="display: flex; align-items: center; gap: 5px;" title="Temsilci"><span style="color:#94a3b8">📌</span> <span id="aiLeadSource"></span></div>
+                </div>
+                <div id="aiLeadDescriptionBox" style="display: none; background: #fff; border: 1px solid #e2e8f0; padding: 8px 12px; border-radius: 6px; margin-top: 5px; color: #475569; font-style: italic;">
+                    <span id="aiLeadDescription"></span>
+                </div>
+                <div id="aiLeadRejectionBox" style="display: none;"></div>
+                <details style="cursor: pointer; margin-top: 5px;">
+                    <summary style="font-weight: 600; color: #6366f1; outline: none; user-select: none;">Aktivite Geçmişi (Loglar)</summary>
+                    <div id="aiLeadLogsList" style="margin-top: 10px; padding-left: 5px; display: flex; flex-direction: column; gap: 8px;">
+                    </div>
+                </details>
+            </div>
+
+            <!-- Chat Area -->
+            <div id="aiChatMessages" style="flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 15px; background: #fff;">
+                <!-- Messages will be injected here -->
+            </div>
+
+            <!-- Suggestions Area -->
+            <div id="aiDynamicSuggestions" style="padding: 10px 20px; display: flex; gap: 8px; flex-wrap: wrap; background: #fff; border-top: 1px solid #f1f5f9; display: none;">
+                <!-- Quick suggestions will be injected here -->
+            </div>
+
+            <!-- Input Area -->
+            <div style="padding: 20px; background: white; border-top: 1px solid #e2e8f0; flex-shrink: 0;">
+                <div style="display: flex; gap: 10px; background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 12px; padding: 5px 5px 5px 15px; align-items: center; transition: border-color 0.2s;" id="aiChatInputWrapper">
+                    <input type="text" id="aiChatInput" placeholder="Soru sorun veya önerileri kullanın..." style="flex: 1; border: none; background: none; padding: 10px 0; outline: none; font-size: 14px; color: #1e293b;">
+                    <button id="aiChatSendBtn" style="background: #6366f1; color: white; border: none; width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                    </button>
+                </div>
+                <div style="margin-top: 8px; font-size: 10px; color: #94a3b8; text-align: center;">
+                    AI tarafından üretilen içerikler hatalı olabilir. Lütfen doğrulayın.
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

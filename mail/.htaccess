@@ -1,0 +1,17 @@
+# Doğrudan klasör erişimini engelle
+# Sadece web sunucusu üzerinden dosya serve edilir
+Options -Indexes
+
+# Klasör URL'ine doğrudan erişimi engelle
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Eğer index.html değil, dizinin kendisine erişiliyorsa 403 döndür
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteCond %{REQUEST_URI} !/$
+    RewriteRule ^ - [F,L]
+</IfModule>
+
+# Güvenlik başlıkları
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+</IfModule>

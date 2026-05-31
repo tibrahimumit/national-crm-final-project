@@ -1,0 +1,969 @@
+/* Bulk Mail Page Styles */
+
+.bulk-mail-container {
+  padding: 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.page-title {
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--text-primary, #333);
+  margin-bottom: 2rem;
+}
+
+/* Mail Form Section */
+.mail-form-section {
+  background: white;
+  border-radius: 12px;
+  padding: 2rem;
+  margin-bottom: 2rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+.form-label {
+  display: block;
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+  color: var(--text-primary, #333);
+}
+
+.form-input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 2px solid #E0E0E0;
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: border-color 0.3s;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: var(--primary, #FF6200);
+}
+
+.email-builder-wrapper {
+  border: 2px solid #E0E0E0;
+  border-radius: 8px;
+  overflow: hidden;
+  height: 500px;
+}
+
+.email-builder-wrapper iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+.btn-select-orgs {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.875rem 1.5rem;
+  background: var(--primary, #FF6200);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.btn-select-orgs:hover {
+  background: #E55600;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(255, 98, 0, 0.3);
+}
+
+.btn-select-orgs svg {
+  width: 20px;
+  height: 20px;
+}
+
+.btn-connect-gmail {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 35px;
+  background: linear-gradient(90deg, #FF6200, #F81373);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.btn-connect-gmail:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(255, 98, 0, 0.4);
+}
+
+.btn-connect-gmail svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Selected Organizations Section */
+.selected-orgs-section {
+  background: white;
+  border-radius: 12px;
+  padding: 2rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid #F0F0F0;
+}
+
+.section-header h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--text-primary, #333);
+}
+
+.org-count {
+  font-size: 0.95rem;
+  color: #666;
+  background: #F5F5F5;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+}
+
+/* Table Styles */
+.table-wrapper {
+  overflow-x: auto;
+  margin-bottom: 1.5rem;
+  border-radius: 10px;
+  border: 1px solid #FFD9B8;
+}
+
+.orgs-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.orgs-table thead {
+  background: #FF6200;
+}
+
+.orgs-table th {
+  padding: 0.9rem 1rem;
+  text-align: left;
+  font-weight: 700;
+  color: #fff;
+  border-bottom: none;
+  font-size: 0.88rem;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.orgs-table td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid #FFF0E6;
+  font-size: 0.9rem;
+  color: #333;
+}
+
+.orgs-table tbody tr {
+  transition: background 0.2s;
+}
+
+.orgs-table tbody tr:hover {
+  background: #FFF5EE;
+}
+
+.orgs-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Status Badges */
+.status-badge {
+  display: inline-block;
+  padding: 0.4rem 0.8rem;
+  border-radius: 20px;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.status-pending {
+  background: #FFEBEE;
+  color: #C62828;
+}
+
+.status-sending {
+  background: #FFF9C4;
+  color: #F57F17;
+  animation: pulse 1.5s infinite;
+}
+
+.status-sent {
+  background: #E8F5E9;
+  color: #2E7D32;
+}
+
+.status-failed {
+  background: #F5F5F5;
+  color: #424242;
+}
+
+@keyframes pulse {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.7;
+  }
+}
+
+/* Progress Section */
+.progress-section {
+  margin: 1.5rem 0;
+  padding: 1.5rem;
+  background: #F8F9FA;
+  border-radius: 8px;
+}
+
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  font-weight: 500;
+  color: var(--text-primary, #333);
+}
+
+.progress-bar {
+  width: 100%;
+  height: 26px;
+  background: #E0E0E0;
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #FF6200, #F81373);
+  transition: width 0.5s ease;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 600;
+  font-size: 12px;
+  min-width: 0;
+}
+
+/* Control Buttons */
+.control-buttons {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.control-buttons button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.875rem 1.5rem;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.control-buttons button svg {
+  width: 20px;
+  height: 20px;
+}
+
+.btn-send {
+  background: var(--primary, #FF6200);
+  color: white;
+}
+
+.btn-send:hover {
+  background: #E55600;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(255, 98, 0, 0.3);
+}
+
+.btn-pause {
+  background: #FFC107;
+  color: white;
+}
+
+.btn-pause:hover {
+  background: #FFB300;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(255, 193, 7, 0.3);
+}
+
+.btn-retry-all {
+  background: #2196F3;
+  color: white;
+}
+
+.btn-retry-all:hover {
+  background: #1976D2;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(33, 150, 243, 0.3);
+}
+
+.btn-clear {
+  background: #F44336;
+  color: white;
+}
+
+.btn-clear:hover {
+  background: #D32F2F;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(244, 67, 54, 0.3);
+}
+
+.btn-stop {
+  background: #dc3545;
+  color: white;
+}
+
+.btn-stop:hover {
+  background: #c82333;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+}
+
+.btn-retry {
+  padding: 0.5rem 1rem;
+  background: #2196F3;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.btn-retry:hover {
+  background: #1976D2;
+}
+
+/* Row Animation */
+.row-sent {
+  animation: fadeOutRow 1s ease forwards;
+}
+
+@keyframes fadeOutRow {
+  0% {
+    opacity: 1;
+    background: #E8F5E9;
+  }
+
+  50% {
+    opacity: 1;
+    background: #E8F5E9;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+
+/* Progress Overlay Animation */
+@keyframes slideProgress {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+
+  20% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Modal Styles */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 10000;
+}
+
+.modal-overlay.active {
+  display: flex;
+}
+
+.modal-content {
+  background: white;
+  border-radius: 12px;
+  padding: 2rem;
+  max-width: 90%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  animation: modalSlideIn 0.3s ease;
+}
+
+@keyframes modalSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.org-selection-modal {
+  width: 1400px;
+  max-height: 92vh;
+}
+
+.resume-modal {
+  width: 500px;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid #F0F0F0;
+}
+
+.modal-header h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--text-primary, #333);
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.5rem;
+  color: #666;
+  transition: color 0.3s;
+}
+
+.modal-close:hover {
+  color: #333;
+}
+
+/* Modal Filters */
+.modal-filters {
+  padding: 1.5rem;
+  background: #F8F9FA;
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.filter-group label {
+  font-weight: 500;
+  color: var(--text-primary, #333);
+  font-size: 14px;
+}
+
+.filter-input,
+.filter-select {
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 14px;
+  width: 100%;
+  transition: border-color 0.3s;
+  background: white;
+}
+
+.filter-input:focus,
+.filter-select:focus {
+  outline: none;
+  border-color: var(--primary, #FF6200);
+  box-shadow: 0 0 0 3px rgba(255, 98, 0, 0.1);
+}
+
+.filter-group-horizontal {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.filter-group-horizontal label {
+  font-weight: 500;
+  color: var(--text-primary, #333);
+  font-size: 14px;
+  white-space: nowrap;
+  min-width: fit-content;
+}
+
+.filter-group-horizontal input,
+.filter-group-horizontal select {
+  flex: 1;
+}
+
+/* Selection Controls */
+.selection-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  background: #F8F9FA;
+  border-radius: 8px;
+}
+
+.selection-info {
+  font-weight: 500;
+  color: var(--text-primary, #333);
+}
+
+.selection-buttons {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.selection-buttons button {
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--primary, #FF6200);
+  background: white;
+  color: var(--primary, #FF6200);
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.selection-buttons button:hover {
+  background: var(--primary, #FF6200);
+  color: white;
+}
+
+/* Modal Table */
+.modal-table-wrapper {
+  overflow-y: auto;
+  overflow-x: auto;
+  max-height: 500px;
+  margin-bottom: 1.5rem;
+  border: 1px solid #FFD9B8;
+  border-radius: 10px;
+}
+
+.modal-table {
+  width: 100%;
+  /* border-separate + border-spacing:0 zorunlu — border-collapse:collapse ile
+     position:sticky thead tarayıcılarda çalışmıyor */
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+/* Her th sticky — thead'e değil doğrudan th'a uygulanmalı */
+.modal-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #FF6200;
+  padding: 0.9rem 1rem;
+  text-align: left;
+  font-weight: 700;
+  color: #fff;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  box-shadow: inset 0 -2px 0 rgba(0,0,0,0.1);
+}
+
+/* Checkbox sütunu header */
+.modal-table thead th:first-child {
+  text-align: center;
+  padding: 0.9rem 0.6rem;
+  width: 50px;
+}
+
+.modal-table td {
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid #FFF0E6;
+  font-size: 0.9rem;
+  color: #333;
+  vertical-align: middle;
+  line-height: 1.4;
+}
+
+.modal-table tbody tr {
+  transition: background 0.2s;
+  cursor: pointer;
+}
+
+.modal-table tbody tr:hover {
+  background: #FFF5EE;
+}
+
+.modal-table tbody tr.selected {
+  background: #FFF2EA;
+}
+
+.modal-table tbody tr.selected:hover {
+  background: #FFE9D6;
+}
+
+.modal-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* ── Custom checkbox — satır checkboxları ── */
+.org-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;          /* inline-flex değil block — kayma önlenir */
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  border: 2px solid #ccc;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+  position: relative;
+  vertical-align: middle;
+  transition: border-color 0.2s, background 0.2s;
+  margin: 0 auto;          /* td içinde yatayda ortalansın */
+}
+
+.org-checkbox:hover {
+  border-color: #FF6200;
+}
+
+.org-checkbox:checked {
+  background: #FF6200;
+  border-color: #FF6200;
+}
+
+/* Tik işareti — merkeze tam oturacak şekilde hesaplandı */
+.org-checkbox:checked::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 5px;
+  height: 9px;
+  border: 2px solid #fff;
+  border-top: none;
+  border-left: none;
+  transform: rotate(45deg);
+}
+
+/* ── Custom header checkbox — turuncu zemin üzerinde ── */
+.header-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  border: 2px solid rgba(255,255,255,0.85);
+  border-radius: 4px;
+  background: rgba(255,255,255,0.15);
+  cursor: pointer;
+  position: relative;
+  margin: 0 auto;
+  transition: all 0.2s;
+}
+
+.header-checkbox:hover {
+  background: rgba(255,255,255,0.3);
+  border-color: #fff;
+}
+
+.header-checkbox:checked {
+  background: #fff;
+  border-color: #fff;
+}
+
+.header-checkbox:checked::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 5px;
+  height: 9px;
+  border: 2px solid #FF6200;
+  border-top: none;
+  border-left: none;
+  transform: rotate(45deg);
+}
+
+/* Indeterminate (kısmi seçim) */
+.header-checkbox:indeterminate {
+  background: rgba(255,255,255,0.4);
+  border-color: #fff;
+}
+
+.header-checkbox:indeterminate::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 6px;
+  width: 10px;
+  height: 2px;
+  background: #fff;
+  border: none;
+  transform: none;
+}
+
+/* Checkbox sütunu td */
+.modal-table td:first-child {
+  text-align: center;
+  padding: 0.8rem 0.6rem;
+  vertical-align: middle;
+  width: 50px;
+}
+
+/* Modal Footer */
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 2px solid #F0F0F0;
+}
+
+.btn-cancel {
+  padding: 0.875rem 1.5rem;
+  background: white;
+  color: #666;
+  border: 2px solid #E0E0E0;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.btn-cancel:hover {
+  background: #F5F5F5;
+  border-color: #999;
+}
+
+.btn-confirm {
+  padding: 0.875rem 1.5rem;
+  background: var(--primary, #FF6200);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.btn-confirm:hover {
+  background: #E55600;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(255, 98, 0, 0.3);
+}
+
+/* Resume Modal */
+.modal-body {
+  padding: 1.5rem 0;
+}
+
+.modal-body p {
+  margin-bottom: 1.5rem;
+  color: var(--text-primary, #333);
+  line-height: 1.6;
+}
+
+.resume-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.resume-stats .stat-item {
+  text-align: center;
+  padding: 1rem;
+  background: #F8F9FA;
+  border-radius: 8px;
+}
+
+.resume-stats .stat-label {
+  display: block;
+  font-size: 0.9rem;
+  color: #666;
+  margin-bottom: 0.5rem;
+}
+
+.resume-stats .stat-value {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--primary, #FF6200);
+}
+
+/* Loading Indicator */
+.loading-indicator {
+  position: fixed;
+  top: 50%;
+  left: calc(50% + 130px);
+  transform: translate(-50%, -50%);
+  background: white;
+  padding: 2.5rem 3rem;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  z-index: 2000;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: calc(100% - 260px - 6rem + 70px);
+  max-width: 1300px;
+}
+
+.loading-indicator p {
+  margin: 0;
+  text-align: center;
+  color: var(--text-primary, #333);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.spinner {
+  width: 50px;
+  height: 50px;
+  border: 4px solid #F0F0F0;
+  border-top-color: var(--primary, #FF6200);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 1rem;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .bulk-mail-container {
+    padding: 1rem;
+  }
+
+  .page-title {
+    font-size: 1.5rem;
+  }
+
+  .modal-content {
+    max-width: 95%;
+    padding: 1.5rem;
+  }
+
+  .org-selection-modal {
+    width: 100%;
+  }
+
+  .modal-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .selection-controls {
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .control-buttons {
+    flex-direction: column;
+  }
+
+  .control-buttons button {
+    width: 100%;
+  }
+
+  .email-builder-wrapper {
+    height: 400px;
+  }
+}
+
+/* Gmail Connection Prompt */
+.connect-prompt {
+  text-align: center;
+  padding: 80px 50px;
+  background: var(--surface-accent, #FFF2EA);
+  border-radius: 12px;
+  margin: 0;
+}
+
+.gmail-icon {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 25px;
+  background: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.gmail-icon svg {
+  width: 45px;
+  height: 45px;
+}
+
+.connect-prompt h3 {
+  margin: 0 0 12px 0;
+  color: var(--text-primary, #333);
+  font-size: 22px;
+}
+
+.connect-prompt p {
+  margin: 0 0 25px 0;
+  color: #666;
+  font-size: 15px;
+  line-height: 1.6;
+}

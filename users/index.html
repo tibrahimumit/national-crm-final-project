@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>National CRM - Kullanıcı Yönetimi</title>
+    <link rel="icon" type="image/png" href="../images/logo.png">
+    <link rel="stylesheet" href="../css/style.css?v=2">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/users.css">
+    <link rel="stylesheet" href="../css/notifications.css">
+    <link rel="stylesheet" href="../css/activities.css">
+    <style>
+        /* Reusing representatives.css but adding specific styles for users if needed */
+        .role-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .role-admin {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+
+        .role-user {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Üst Navbar -->
+    <nav class="navbar">
+        <div class="navbar-left">
+            <button class="menu-toggle" id="menuToggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <img src="../images/logo.png" alt="National CRM" class="navbar-logo">
+            <span class="navbar-brand">National CRM</span>
+        </div>
+        <div class="navbar-right">
+            <div class="navbar-right">
+                <!-- Notification Bell -->
+                <div class="notification-icon-wrapper" style="position: relative; margin-right: 20px; cursor: pointer;">
+                    <a href="/notifications/" style="color: inherit; text-decoration: none; display: flex;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                        </svg>
+                        <span id="notificationBadge" class="notification-badge" style="display: none;">0</span>
+                    </a>
+                </div>
+                <!-- User info moved to sidebar -->
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sol Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-menu">
+            <a href="/dashboard/" class="menu-item" data-page="organizations">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+                <span>Organizasyonlar</span>
+            </a>
+            <a href="/mail/" class="menu-item" data-page="mail-drafts">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path
+                        d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z">
+                    </path>
+                </svg>
+                <span>Mail Gönder</span>
+            </a>
+            <a href="/mail/bulk.html" class="menu-item" data-page="bulk-mail">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                    <line x1="9" y1="10" x2="15" y2="10"></line>
+                    <line x1="12" y1="7" x2="12" y2="13"></line>
+                </svg>
+                <span>Org Toplu Mail</span>
+            </a>
+
+            <a href="/notifications/" class="menu-item" data-page="notifications">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg>
+                <span>Bildirimler</span>
+            </a>
+
+            <a href="/leads/" class="menu-item" data-page="leads">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="8.5" cy="7" r="4"></circle>
+                    <line x1="20" y1="8" x2="20" y2="14"></line>
+                    <line x1="23" y1="11" x2="17" y2="11"></line>
+                </svg>
+                <span>Lead Yönetimi</span>
+            </a>
+
+            <div class="sidebar-divider"></div>
+
+            <a href="/performance/" class="menu-item" data-page="performance">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 20V10"></path>
+                    <path d="M18 20V4"></path>
+                    <path d="M6 20v-4"></path>
+                </svg>
+                <span>Performans & KPI</span>
+            </a>
+
+            <a href="/users/" style="display: none;" class="admin-only-menu menu-item active" data-page="users">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+                <span>Kullanıcılar</span>
+            </a>
+        </div>
+
+        <div class="sidebar-user-section">
+            <div class="sidebar-user-info">
+                <div class="user-avatar" id="sidebarUserAvatar">-</div>
+                <span class="user-name" id="sidebarUserName">Yükleniyor...</span>
+            </div>
+            <button class="sidebar-logout-btn" id="sidebarLogoutBtn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                    <polyline points="16 17 21 12 16 7"></polyline>
+                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
+                <span>Çıkış Yap</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Ana İçerik Alanı -->
+    <main class="main-content" id="mainContent">
+        <div class="content-header">
+            <h1>Kullanıcı Yönetimi</h1>
+            <button class="add-btn" id="addUserBtn">+ Yeni Kullanıcı Ekle</button>
+        </div>
+
+        <div class="representatives-container">
+            <div class="table-wrapper">
+                <table class="representatives-table" id="usersTable">
+                    <thead>
+                        <tr>
+                            <th>Ad Soyad</th>
+                            <th>E-posta</th>
+                            <th>Rol</th>
+                            <th>Temsilci</th>
+                            <th>Kayıt Tarihi</th>
+                            <th width="100">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody">
+                        <!-- Users will be loaded here -->
+                    </tbody>
+                </table>
+                <!-- Sonsuz kaydırma yükleme barı -->
+                <div id="usersLoadingBar"
+                    style="display:none; justify-content:center; align-items:center; gap:10px; padding:16px; color:#666; font-size:14px;">
+                    <div class="loading-spinner" style="width:18px; height:18px; border-width:2px;"></div>
+                    <span>Daha fazla yükleniyor...</span>
+                </div>
+                <div id="loadingIndicator" class="loading-indicator"
+                    style="display: none; text-align: center; padding: 40px;">
+                    <div class="loading-spinner"></div>
+                    <p style="margin-top: 15px; color: #666;">Kullanıcılar yükleniyor...</p>
+                </div>
+                <div id="emptyState" class="empty-state" style="display: none;">
+                    <p>Henüz kayıtlı kullanıcı bulunmuyor.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add/Edit User Sheet Modal -->
+    <div class="modal-overlay" id="userModal">
+        <div class="sheet-modal">
+            <div class="sheet-header">
+                <h2 id="modalTitle">Yeni Kullanıcı Ekle</h2>
+                <button class="close-sheet" id="closeModalBtn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 6L6 18M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="sheet-body">
+                <form id="userForm">
+                    <input type="hidden" id="userId">
+
+                    <div class="form-section">
+                        <h3>Kişisel Bilgiler</h3>
+                        <div class="form-group">
+                            <label for="firstName">Ad</label>
+                            <input type="text" id="firstName" class="form-input" required placeholder="Ad">
+                        </div>
+                        <div class="form-group">
+                            <label for="lastName">Soyad</label>
+                            <input type="text" id="lastName" class="form-input" required placeholder="Soyad">
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>Hesap Bilgileri</h3>
+                        <div class="form-group">
+                            <label for="email">E-posta Adresi</label>
+                            <input type="email" id="email" class="form-input" required
+                                placeholder="ornek@nationalcrm.com">
+                            <small class="form-hint">Giriş için kullanılacak e-posta adresi.</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="phone">Telefon Numarası</label>
+                            <input type="tel" id="phone" class="form-input" placeholder="5361234567">
+                        </div>
+
+                        <div class="form-group" id="passwordGroup">
+                            <label for="password">Şifre</label>
+                            <div class="password-wrapper">
+                                <input type="password" id="password" class="form-input" required minlength="6"
+                                    placeholder="******">
+                                <button type="button" class="toggle-password" id="togglePassword">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2">
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                        <circle cx="12" cy="12" r="3"></circle>
+                                    </svg>
+                                </button>
+                            </div>
+                            <small class="form-hint">En az 6 karakter olmalıdır.</small>
+                        </div>
+
+                        <div class="form-group" id="confirmPasswordGroup">
+                            <label for="confirmPassword">Şifre Tekrar</label>
+                            <input type="password" id="confirmPassword" class="form-input" required
+                                placeholder="******">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="role">Kullanıcı Rolü</label>
+                            <div class="select-wrapper">
+                                <select id="role" class="form-input" required>
+                                    <option value="user">Kullanıcı (Standart Erişim)</option>
+                                    <option value="admin">Yönetici (Tam Erişim)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label style="display: flex; align-items: center; cursor: pointer; user-select: none;">
+                                <input type="checkbox" id="isRepresentative"
+                                    style="margin-right: 10px; width: 18px; height: 18px; cursor: pointer;">
+                                <span>Müşteri Temsilcisi</span>
+                            </label>
+                            <small class="form-hint">Bu kullanıcı müşteri temsilcisi olarak atanabilir.</small>
+                        </div>
+
+                    </div>
+                </form>
+            </div>
+            <div class="sheet-footer">
+                <button class="btn btn-secondary" id="cancelBtn">İptal</button>
+                <button class="btn btn-primary" id="saveUserBtn">Kaydet</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { auth, db } from '../js/firebase-config.js';
+        import { onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
+        import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
+        import { getAllUsers, createUser, updateUser, deleteUser, getCurrentUserRole } from './userService.js';
+        import { showToast } from '../js/ui-utils.js';
+        import { initSidebarGmail } from '../js/gmail-auth.js';
+        import { initNotifications } from '../js/notifications.js';
+        import { PAGE_SIZE } from '../js/config.js';
+
+        // Initialize Sidebar Gmail
+        initSidebarGmail();
+
+        // Check Auth and Role
+        onAuthStateChanged(auth, async (user) => {
+            console.log("Auth state changed:", user ? user.email : "No user");
+            if (!user) {
+                window.location.href = '/';
+                return;
+            }
+
+            // Check if admin
+            try {
+                const role = await getCurrentUserRole();
+                console.log("User role:", role);
+                if (role !== 'admin') {
+                    alert('Bu sayfaya erişim yetkiniz yok.');
+                    window.location.href = '/dashboard/';
+                    return;
+                }
+
+                // Load User Info in Sidebar
+                document.getElementById('sidebarUserName').textContent = user.displayName || user.email;
+                const initials = (user.displayName || user.email).slice(0, 2).toUpperCase();
+                document.getElementById('sidebarUserAvatar').textContent = initials;
+
+                // Initialize notifications
+                initNotifications(user);
+
+                // Load Users
+                loadUsers();
+            } catch (e) {
+                console.error("Role check error:", e);
+            }
+        });
+
+        // Logout Logic
+        document.getElementById('sidebarLogoutBtn').addEventListener('click', async () => {
+            try {
+                await signOut(auth);
+                window.location.href = '/';
+            } catch (error) {
+                console.error("Çıkış hatası:", error);
+                alert("Çıkış yapılamadı");
+            }
+        });
+
+        // UI Logic
+        const userModal = document.getElementById('userModal');
+        // Delete modal removed, using native confirm
+
+        function openModal(mode, userData = null) {
+            console.log("Open Modal:", mode, userData);
+            const title = document.getElementById('modalTitle');
+            const form = document.getElementById('userForm');
+            const passwordGroup = document.getElementById('passwordGroup');
+            const confirmPasswordGroup = document.getElementById('confirmPasswordGroup');
+            const passwordInput = document.getElementById('password');
+            const confirmPasswordInput = document.getElementById('confirmPassword');
+
+            form.reset();
+
+            if (mode === 'edit' && userData) {
+                title.textContent = 'Kullanıcı Düzenle';
+                document.getElementById('userId').value = userData.id;
+                document.getElementById('firstName').value = userData.firstName || '';
+                document.getElementById('lastName').value = userData.lastName || '';
+                document.getElementById('email').value = userData.email || '';
+                document.getElementById('phone').value = userData.phone || ''; // Populate phone
+                document.getElementById('role').value = userData.role || 'user';
+                document.getElementById('isRepresentative').checked = userData.isRepresentative || false;
+
+                // Disable sensitive fields in edit mode
+                document.getElementById('email').disabled = true;
+                passwordGroup.style.display = 'none';
+                confirmPasswordGroup.style.display = 'none';
+                passwordInput.required = false;
+                confirmPasswordInput.required = false;
+            } else {
+                title.textContent = 'Yeni Kullanıcı Ekle';
+                document.getElementById('userId').value = '';
+                document.getElementById('phone').value = ''; // Reset phone
+                document.getElementById('isRepresentative').checked = false;
+                document.getElementById('email').disabled = false;
+                passwordGroup.style.display = 'grid';
+                confirmPasswordGroup.style.display = 'grid';
+                passwordInput.required = true;
+                confirmPasswordInput.required = true;
+            }
+
+            userModal.style.display = 'flex'; // Make it part of DOM
+            // Small delay to allow display change to render before adding active class for transition
+            setTimeout(() => {
+                userModal.classList.add('active');
+            }, 10);
+        }
+
+        function closeModal() {
+            userModal.classList.remove('active');
+            // Wait for transition to finish before hiding
+            setTimeout(() => {
+                userModal.style.display = 'none';
+            }, 300);
+        }
+
+        const addUserBtn = document.getElementById('addUserBtn');
+        if (addUserBtn) {
+            addUserBtn.addEventListener('click', () => {
+                openModal('add');
+            });
+        }
+
+        document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+        document.getElementById('cancelBtn').addEventListener('click', closeModal);
+
+        // Password Visibility Toggle
+        document.getElementById('togglePassword').addEventListener('click', function () {
+            const passwordInput = document.getElementById('password');
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+
+            // Toggle icon
+            this.innerHTML = type === 'password'
+                ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>'
+                : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>';
+        });
+
+        // Save User
+        document.getElementById('saveUserBtn').addEventListener('click', async () => {
+            const saveBtn = document.getElementById('saveUserBtn');
+            const originalText = saveBtn.textContent;
+
+            try {
+                const userId = document.getElementById('userId').value;
+                const firstName = document.getElementById('firstName').value;
+                const lastName = document.getElementById('lastName').value;
+                const email = document.getElementById('email').value;
+                const phone = document.getElementById('phone').value; // Get phone
+                const password = document.getElementById('password').value;
+                const confirmPassword = document.getElementById('confirmPassword').value;
+                const role = document.getElementById('role').value;
+                const isRepresentative = document.getElementById('isRepresentative').checked;
+
+                if (!firstName || !lastName || !email || !role) {
+                    showToast('Lütfen tüm zorunlu alanları doldurun.', 'error');
+                    return;
+                }
+
+                if (!userId) {
+                    if (!password || !confirmPassword) {
+                        showToast('Şifre alanları zorunludur.', 'error');
+                        return;
+                    }
+                    if (password !== confirmPassword) {
+                        showToast('Şifreler eşleşmiyor.', 'error');
+                        return;
+                    }
+                }
+
+                saveBtn.disabled = true;
+                saveBtn.textContent = 'Kaydediliyor...';
+
+                if (userId) {
+                    await updateUser(userId, { firstName, lastName, phone, role, isRepresentative });
+                    showToast('Kullanıcı güncellendi.', 'success');
+                } else {
+                    await createUser({ firstName, lastName, email, phone, password, role, isRepresentative });
+                    showToast('Kullanıcı oluşturuldu.', 'success');
+                }
+
+                closeModal();
+                setTimeout(() => {
+                    loadUsers();
+                }, 500); // Wait for modal animation
+
+            } catch (error) {
+                console.error("Kaydetme hatası:", error);
+                showToast('Hata: ' + error.message, 'error');
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.textContent = originalText;
+            }
+        });
+
+        // Load Users - display-layer pagination
+        let allUsersData = [];
+        let usersDisplayLimit = PAGE_SIZE;
+
+        const usersObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && allUsersData.length > usersDisplayLimit) {
+                    usersDisplayLimit += PAGE_SIZE;
+                    renderUsersTable();
+                }
+            });
+        }, { rootMargin: '150px' });
+
+        function renderUsersTable() {
+            const tableBody = document.getElementById('usersTableBody');
+            if (!tableBody) return;
+            const toShow = allUsersData.slice(0, usersDisplayLimit);
+            tableBody.innerHTML = '';
+            toShow.forEach(user => {
+                const row = document.createElement('tr');
+                const createdDate = user.createdAt ? new Date(user.createdAt.seconds * 1000).toLocaleDateString('tr-TR') : '-';
+                const roleBadge = user.role === 'admin'
+                    ? '<span class="role-badge role-admin">Yönetici</span>'
+                    : '<span class="role-badge role-user">Kullanıcı</span>';
+                const repBadge = user.isRepresentative
+                    ? '<span class="role-badge" style="background-color: #e3f2fd; color: #1976d2;">✓ Temsilci</span>'
+                    : '<span style="color: #999;">-</span>';
+                row.innerHTML = `
+                    <td>
+                        <div class="rep-name">
+                            <span class="rep-initials">${(user.displayName || '?').substring(0, 2).toUpperCase()}</span>
+                            <div><div style="font-weight: 500;">${user.displayName || '-'}</div></div>
+                        </div>
+                    </td>
+                    <td>${user.email}</td>
+                    <td>${roleBadge}</td>
+                    <td>${repBadge}</td>
+                    <td>${createdDate}</td>
+                    <td>
+                        <div class="activity-actions">
+                            <button class="btn-icon edit-btn" onclick="window.editUser('${user.id}')" title="Düzenle">
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                              </svg>
+                            </button>
+                            <button class="btn-icon delete-btn" onclick="window.deleteUserConfirm('${user.id}')" title="Sil">
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M3 6h18"></path>
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                              </svg>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+            // Son satırı izle
+            usersObserver.disconnect();
+            if (allUsersData.length > usersDisplayLimit) {
+                const rows = tableBody.querySelectorAll('tr');
+                if (rows.length > 0) usersObserver.observe(rows[rows.length - 1]);
+            }
+            const bar = document.getElementById('usersLoadingBar');
+            if (bar) bar.style.display = allUsersData.length > usersDisplayLimit ? 'flex' : 'none';
+        }
+
+        async function loadUsers() {
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            const emptyState = document.getElementById('emptyState');
+
+            loadingIndicator.style.display = 'block';
+            emptyState.style.display = 'none';
+
+            try {
+                allUsersData = await getAllUsers();
+                usersDisplayLimit = PAGE_SIZE;
+                loadingIndicator.style.display = 'none';
+
+                if (allUsersData.length === 0) {
+                    emptyState.style.display = 'block';
+                    return;
+                }
+
+                window.usersData = allUsersData;
+                renderUsersTable();
+            } catch (error) {
+                console.error("Yükleme hatası:", error);
+                loadingIndicator.style.display = 'none';
+                showToast('Kullanıcılar yüklenemedi.', 'error');
+            }
+        }
+
+        // Global functions for inline onclick handlers
+        window.editUser = (id) => {
+            const user = window.usersData.find(u => u.id === id);
+            if (user) openModal('edit', user);
+        };
+
+        window.deleteUserConfirm = async (id) => {
+            if (confirm('Bu kullanıcıyı silmek istediğinize emin misiniz? Bu işlem geri alınamaz.')) {
+                try {
+                    await deleteUser(id);
+                    showToast('Kullanıcı silindi.', 'success');
+                    loadUsers();
+                } catch (error) {
+                    console.error("Silme hatası:", error);
+                    showToast('Silme işlemi başarısız: ' + error.message, 'error');
+                }
+            }
+        };
+
+    </script>
+</body>
+
+</html>

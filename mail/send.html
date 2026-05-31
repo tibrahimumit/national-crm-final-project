@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>National CRM Email Template Builder</title>
+    <link rel="icon" type="image/png" href="../images/logo.png">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f0f0;
+            height: 100vh;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .builder-container {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            height: 100vh;
+            gap: 0;
+            transition: grid-template-columns 0.3s ease;
+        }
+
+        .builder-container.sidebar-collapsed {
+            grid-template-columns: 0 1fr;
+        }
+
+        .toolbar {
+            background: linear-gradient(180deg, #ffffff 0%, #f9f9f9 100%);
+            border-right: 2px solid #e0e0e0;
+            padding: 20px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .sidebar-collapsed .toolbar {
+            transform: translateX(-100%);
+            opacity: 0;
+        }
+
+        .toolbar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #FF6200;
+        }
+
+        .toolbar-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: 700;
+            color: #FF6200;
+        }
+
+        .toolbar-title img {
+            width: 32px;
+            height: 32px;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toolbar-section {
+            margin-bottom: 25px;
+        }
+
+        .toolbar-button {
+            width: 100%;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toolbar-button:hover {
+            background: #FF6200;
+            color: white;
+            border-color: #FF6200;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 98, 0, 0.3);
+        }
+
+        .format-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .format-btn {
+            padding: 10px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .format-btn:hover,
+        .format-btn.active {
+            background: #FF6200;
+            color: white;
+            border-color: #FF6200;
+        }
+
+        .font-size-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .font-size-btn {
+            padding: 8px 16px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 18px;
+            transition: all 0.2s ease;
+        }
+
+        .font-size-btn:hover {
+            background: #FF6200;
+            color: white;
+            border-color: #FF6200;
+        }
+
+        .font-size-display {
+            flex: 1;
+            text-align: center;
+            font-weight: 600;
+            color: #333;
+            background: white;
+            padding: 8px;
+            border-radius: 6px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .align-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .font-select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .color-input-wrapper {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .color-picker-btn {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            background: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .color-picker-btn:hover {
+            border-color: #FF6200;
+        }
+
+        .color-preview {
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .preview-wrapper {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            position: relative;
+        }
+
+        .sidebar-toggle-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+            width: 40px;
+            height: 40px;
+            background: white;
+            border: 2px solid #FF6200;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-toggle-btn:hover {
+            background: #FF6200;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            padding: 20px;
+            background: white;
+            border-bottom: 2px solid #e0e0e0;
+            justify-content: flex-end;
+            align-items: center;
+            padding-right: 40px;
+        }
+
+        .action-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-btn.primary {
+            background: linear-gradient(135deg, #FF6200 0%, #F81373 100%);
+            color: white;
+        }
+
+        .action-btn.primary:active {
+            transform: scale(0.98);
+        }
+
+        .action-btn.secondary {
+            background: white;
+            color: #FF6200;
+            border: 2px solid #FF6200;
+        }
+
+        .action-btn.secondary:hover {
+            background: #FF6200;
+            color: white;
+        }
+
+        .preview-panel {
+            flex: 1;
+            background: #f5f5f5;
+            overflow-y: auto;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            transition: background 0.3s ease;
+        }
+
+        .email-container {
+            max-width: 600px;
+            width: 100%;
+            background-color: #ffffff;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .email-header {
+            background-color: #FFF2EA;
+            padding: 30px 30px 10px 30px;
+            text-align: center;
+            border-bottom: none;
+        }
+
+        .email-header img {
+            max-width: 160px;
+            height: auto;
+        }
+
+        .email-content {
+            padding: 10px 30px 40px 30px;
+            background-color: #FFF2EA;
+            min-height: 200px;
+        }
+
+        .editable-area {
+            outline: none;
+        }
+
+        .content-block {
+            margin-bottom: 10px;
+            position: relative;
+            padding: 10px;
+            border: 2px dashed transparent;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .content-block:hover {
+            border-color: #FF6200;
+            background: rgba(255, 98, 0, 0.05);
+        }
+
+        .content-block.selected {
+            border-color: #FF6200;
+            background: rgba(255, 98, 0, 0.1);
+        }
+
+        .block-controls {
+            position: absolute;
+            top: -15px;
+            right: 0;
+            display: none;
+            gap: 4px;
+            z-index: 50;
+            background: white;
+            padding: 4px;
+            border-radius: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            border: 1px solid #eee;
+        }
+
+        .content-block:hover .block-controls,
+        .content-block.selected .block-controls {
+            display: flex;
+        }
+
+        .block-control-btn {
+            width: 24px;
+            height: 24px;
+            background: #f5f5f5;
+            color: #333;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .block-control-btn:hover {
+            background: #FF6200;
+            color: white;
+            border-color: #FF6200;
+        }
+
+        .block-control-btn.delete-btn:hover {
+            background: #dc3545;
+            border-color: #dc3545;
+        }
+
+        .paragraph-block p {
+            color: #222222;
+            font-size: 16px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .button-block {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .email-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #FF6200 0%, #F81373 100%);
+            color: #ffffff;
+            text-decoration: none;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(255, 98, 0, 0.3);
+            transition: transform 0.3s ease;
+            cursor: pointer;
+            border: none;
+        }
+
+        .email-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 98, 0, 0.4);
+        }
+
+        .signature-block {
+            margin-top: 10px;
+            padding-top: 0;
+        }
+
+        .signature-block p {
+            font-style: italic;
+            color: #444444;
+            margin-bottom: 5px;
+        }
+
+        .signature-block strong {
+            color: #FF6200;
+        }
+
+        .email-footer {
+            background-color: #444444;
+            padding: 20px 15px;
+            color: #ffffff;
+        }
+
+        .footer-content {
+            text-align: center;
+        }
+
+        .download-title {
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .app-buttons {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .app-buttons a {
+            display: inline-block;
+            margin: 0 4px;
+        }
+
+        .app-buttons img {
+            height: 28px;
+            width: auto;
+            vertical-align: middle;
+        }
+
+        .social-icons-wrapper {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+
+        .social-icons {
+            text-align: center;
+        }
+
+        .social-item {
+            display: inline-block;
+            text-decoration: none;
+            color: #ffffff;
+            width: 45px;
+            text-align: center;
+            margin: 0 3px;
+            vertical-align: top;
+        }
+
+        .icon-box {
+            width: 24px;
+            height: 24px;
+            margin: 0 auto 3px;
+            text-align: center;
+        }
+
+        .icon-box img {
+            max-width: 24px;
+            max-height: 24px;
+            width: auto;
+            height: auto;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        .social-text {
+            font-size: 10px;
+            font-weight: 400;
+            display: block;
+            color: #ffffff;
+        }
+
+        .address {
+            font-size: 12px;
+            color: #FFF2EA;
+            margin-top: 10px;
+            line-height: 1.5;
+        }
+
+        .unsubscribe-link {
+            margin-top: 8px;
+            font-size: 10px;
+            color: #FFF2EA;
+        }
+
+        .unsubscribe-link a {
+            color: #FFF2EA;
+            text-decoration: underline;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 450px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #FF6200;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #FF6200;
+        }
+
+        .color-input-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .color-picker {
+            width: 60px;
+            height: 40px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .color-text {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .slider-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #e0e0e0;
+            outline: none;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #FF6200;
+            cursor: pointer;
+        }
+
+        .slider-value {
+            text-align: center;
+            font-weight: 600;
+            color: #FF6200;
+            font-size: 16px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .modal-button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .modal-button.primary {
+            background: linear-gradient(135deg, #FF6200 0%, #F81373 100%);
+            color: white;
+        }
+
+        .modal-button.secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        /* GÜNCELLENDİ: Silme butonu için daha baskın kırmızı stil */
+        .modal-button.danger {
+            background-color: #ff0000 !important;
+            color: white !important;
+            border: 1px solid #cc0000;
+            box-shadow: 0 4px 6px rgba(220, 53, 69, 0.3);
+        }
+
+        .modal-button.danger:hover {
+            background-color: #cc0000 !important;
+            box-shadow: 0 6px 10px rgba(220, 53, 69, 0.4);
+        }
+
+        @media only screen and (max-width: 1024px) {
+            .builder-container {
+                grid-template-columns: 280px 1fr;
+            }
+        }
+
+        @media only screen and (max-width: 768px) {
+            .builder-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto 1fr;
+            }
+
+            .toolbar {
+                height: auto;
+                max-height: 40vh;
+                border-right: none;
+                border-bottom: 2px solid #e0e0e0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="builder-container" id="builderContainer">
+        <div class="toolbar">
+            <div class="toolbar-header">
+                <div class="toolbar-title">
+                    <img src="../images/logo.png" alt="National CRM">
+                    <span>Email Builder</span>
+                </div>
+            </div>
+
+            <div class="toolbar-section">
+                <div class="section-title">➕ İçerik Ekle</div>
+                <button class="toolbar-button" id="addParagraphBtn"><span>📝</span> Paragraf Ekle</button>
+                <button class="toolbar-button" id="addButtonBtn"><span>🔘</span> Buton Ekle</button>
+            </div>
+
+            <div class="toolbar-section">
+                <div class="section-title">📝 Metin Düzenleme</div>
+                <div class="form-group">
+                    <label class="form-label">Yazı Rengi</label>
+                    <div class="color-input-wrapper">
+                        <input type="color" id="textColorPicker" value="#222222" style="display: none;">
+                        <button class="color-picker-btn" id="textColorBtn">
+                            <div class="color-preview" id="textColorPreview" style="background: #222222;"></div>
+                            <span id="textColorLabel">#222222</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="format-buttons">
+                    <button class="format-btn" id="boldBtn" title="Kalın"><strong>B</strong></button>
+                    <button class="format-btn" id="italicBtn" title="İtalik"><em>I</em></button>
+                    <button class="format-btn" id="underlineBtn" title="Altı Çizili"><u>U</u></button>
+                </div>
+                <button class="toolbar-button" id="linkBtn" style="margin-bottom: 12px;"><span>🔗</span> Link
+                    Ekle</button>
+                <div class="font-size-control">
+                    <button class="font-size-btn" id="decreaseFontBtn">-</button>
+                    <div class="font-size-display" id="fontSizeDisplay">16px</div>
+                    <button class="font-size-btn" id="increaseFontBtn">+</button>
+                </div>
+                <div class="align-buttons">
+                    <button class="format-btn" id="alignLeftBtn" title="Sola Hizala">◀</button>
+                    <button class="format-btn" id="alignCenterBtn" title="Ortala">▣</button>
+                    <button class="format-btn" id="alignRightBtn" title="Sağa Hizala">▶</button>
+                </div>
+            </div>
+
+            <div class="toolbar-section">
+                <div class="section-title">📦 Hazır Bloklar</div>
+                <button class="toolbar-button" id="addSignatureBtn"><span>✍️</span> İmza Ekle</button>
+                <button class="toolbar-button" id="addCTABtn"><span>🎯</span> CTA Butonu Ekle</button>
+            </div>
+        </div>
+
+        <div class="preview-wrapper">
+            <button class="sidebar-toggle-btn" id="sidebarToggle">☰</button>
+
+            <div class="action-buttons">
+                <button class="action-btn secondary" id="loadDefaultBtn"><span>📥</span> Varsayılan Yükle</button>
+                <button class="action-btn primary" id="saveContentBtn" style="display: none;"><span>💾</span>
+                    Kaydet</button>
+            </div>
+
+            <!-- Draft Info Section (Above Template) -->
+            <div id="draftInfoSection" style="display: none; padding: 20px 40px; background: #FAFAFA;">
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    <div style="display: flex; flex-direction: column; gap: 6px;">
+                        <label style="font-size: 13px; font-weight: 600; color: #666;">📥 Alıcı E-posta:</label>
+                        <input type="email" id="draftToEmail"
+                            style="font-size: 15px; font-weight: 500; color: var(--text-primary); padding: 10px 12px; background: #FFF; border: 2px solid #E0E0E0; border-radius: 8px; width: 100%; font-family: inherit; outline: none; transition: border-color 0.2s;"
+                            placeholder="alici@ornek.com" onfocus="this.style.borderColor='#FF6200'"
+                            onblur="this.style.borderColor='#E0E0E0'">
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 6px;">
+                        <label style="font-size: 13px; font-weight: 600; color: #666;">📝 Konu:</label>
+                        <textarea id="draftSubjectInput" rows="2"
+                            style="font-size: 15px; padding: 12px; border: 2px solid #E0E0E0; border-radius: 8px; width: 100%; font-family: inherit; resize: none; overflow-y: auto;"
+                            placeholder="Mail konusu..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="preview-panel" id="previewPanel">
+                <div class="email-container" id="emailContainer">
+                    <div class="email-header">
+                        <a href="https://nationalcrm.com" target="_blank">
+                            <img src="../images/logo.png" alt="">
+                        </a>
+                    </div>
+                    <div class="email-content editable-area" id="editableContent"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="buttonModal">
+        <div class="modal-content">
+            <div class="modal-title">⚙️ Buton Ayarları</div>
+            <div class="form-group">
+                <label class="form-label">Buton Metni</label>
+                <input type="text" class="form-input preview-trigger" id="buttonText">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Link URL</label>
+                <input type="url" class="form-input preview-trigger" id="buttonURL">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Yazı Rengi</label>
+                <div class="color-input-group">
+                    <input type="color" class="color-picker preview-trigger" id="buttonTextColor">
+                    <div class="color-text" id="buttonTextColorDisplay"></div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Arkaplan Rengi</label>
+                <div class="color-input-group">
+                    <input type="color" class="color-picker preview-trigger" id="buttonBgColor">
+                    <div class="color-text" id="buttonBgColorDisplay"></div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Köşe Yuvarlaklığı</label>
+                <div class="slider-group">
+                    <input type="range" class="slider preview-trigger" id="buttonRadius" min="0" max="50">
+                    <div class="slider-value" id="buttonRadiusValue"></div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">İç Boşluk</label>
+                <div class="slider-group">
+                    <input type="range" class="slider preview-trigger" id="buttonPadding" min="5" max="30">
+                    <div class="slider-value" id="buttonPaddingValue"></div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Hizalama</label>
+                <div class="align-buttons">
+                    <button class="format-btn preview-align-btn" data-align="left">◀</button>
+                    <button class="format-btn preview-align-btn" data-align="center">▣</button>
+                    <button class="format-btn preview-align-btn" data-align="right">▶</button>
+                </div>
+            </div>
+            <div class="modal-buttons">
+                <button class="modal-button primary" id="saveButtonBtn">Kaydet</button>
+                <button class="modal-button secondary" id="cancelButtonBtn">İptal</button>
+                <button class="modal-button danger" id="deleteButtonBtn">Sil</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+
+        let currentFontSize = 16;
+        let selectedBlock = null;
+        let currentEditingButton = null;
+        let buttonAlign = 'center';
+        let sidebarCollapsed = false;
+        // İptal durumunda geri dönülecek orijinal veriyi tutar
+        let originalButtonData = null;
+
+        // Draft data
+        let isDraftMode = false;
+        let currentDraftId = null;
+        let currentDraftData = null;
+        let isEmbeddedMode = false;
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // Check if we're in embedded mode (for bulk mail)
+            checkEmbeddedMode();
+
+            // Check if we're in draft mode
+            checkDraftMode();
+
+            if (!isDraftMode) {
+                loadDefaultContent();
+            }
+
+            setupEventListeners();
+        });
+
+        // Check if page is embedded (opened from bulk-mail)
+        function checkEmbeddedMode() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const embedded = urlParams.get('embedded');
+
+            if (embedded === 'true') {
+                isEmbeddedMode = true;
+                // Show save button
+                const saveBtn = document.getElementById('saveContentBtn');
+                if (saveBtn) {
+                    saveBtn.style.display = 'inline-flex';
+                }
+            }
+        }
+
+        // Check if page was opened from draft
+        function checkDraftMode() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const source = urlParams.get('source');
+            const draftId = urlParams.get('id');
+
+            if (source === 'draft' && draftId) {
+                isDraftMode = true;
+                currentDraftId = draftId;
+
+                // Get draft data from sessionStorage
+                const draftDataStr = sessionStorage.getItem('draft_data');
+                if (draftDataStr) {
+                    currentDraftData = JSON.parse(draftDataStr);
+                    loadDraftContent();
+                }
+            }
+        }
+
+        // Load draft content into editor
+        function loadDraftContent() {
+            if (!currentDraftData) return;
+
+            // Show draft info section only if NOT in an iframe
+            const draftInfoSection = document.getElementById('draftInfoSection');
+            const draftToEmail = document.getElementById('draftToEmail');
+            const draftSubjectInput = document.getElementById('draftSubjectInput');
+
+            // Check if page is in an iframe (opened from dashboard modal)
+            const isInIframe = window.self !== window.top;
+
+            if (draftInfoSection) {
+                if (!isInIframe) {
+                    draftInfoSection.style.display = 'block';
+                }
+                draftToEmail.value = (currentDraftData.toEmail && currentDraftData.toEmail !== 'undefined') ? currentDraftData.toEmail : '';
+                draftSubjectInput.value = (currentDraftData.subject && currentDraftData.subject !== 'undefined') ? currentDraftData.subject : '';
+            }
+
+            // Load content into editor
+            const content = document.getElementById('editableContent');
+            if (!content) return;
+
+            content.innerHTML = '';
+
+            let loadedFromTemplate = false;
+
+            if (currentDraftData.body) {
+                try {
+                    const tempDiv = document.createElement('div');
+                    tempDiv.innerHTML = currentDraftData.body;
+                    const rootEl = tempDiv.firstElementChild;
+
+                    // Detect full email template built by cleanEmailForSending:
+                    // root has 3+ children (header, content area, footer)
+                    if (rootEl && rootEl.children.length >= 3) {
+                        const emailContentArea = rootEl.children[1]; // 2nd child = editable content
+                        if (emailContentArea) {
+                            const paragraphs = Array.from(emailContentArea.querySelectorAll('p'));
+                            if (paragraphs.length > 0) {
+                                paragraphs.forEach(p => {
+                                    const block = createParagraphBlock();
+                                    const editableText = block.querySelector('.editable-text');
+                                    editableText.innerHTML = p.innerHTML || '';
+                                    content.appendChild(block);
+                                });
+                                loadedFromTemplate = true;
+                            }
+                        }
+                    }
+
+                    if (!loadedFromTemplate) {
+                        // Fallback: strip all HTML to plain text
+                        const plainText = tempDiv.textContent || tempDiv.innerText || '';
+                        const p = createParagraphBlock();
+                        p.querySelector('.editable-text').innerHTML = plainText.replace(/\n/g, '<br>') || 'Draft içeriği...';
+                        content.appendChild(p);
+                    }
+                } catch (e) {
+                    const p = createParagraphBlock();
+                    p.querySelector('.editable-text').innerHTML = 'Draft içeriği...';
+                    content.appendChild(p);
+                }
+            } else {
+                const p = createParagraphBlock();
+                p.querySelector('.editable-text').innerHTML = 'Draft içeriği...';
+                content.appendChild(p);
+            }
+
+            // Add signature only for plain-text loads (template already contains signature text)
+            if (!loadedFromTemplate) {
+                const sign = createSignatureBlock();
+                content.appendChild(sign);
+            }
+        }
+
+        // Expose function to get current subject (for parent window)
+        window.getDraftSubject = function () {
+            const subjectInput = document.getElementById('draftSubjectInput');
+            return subjectInput ? subjectInput.value : currentDraftData?.subject || '';
+        };
+
+        // Expose draft mode status
+        window.isDraftMode = function () {
+            return isDraftMode;
+        };
+
+        // Expose current draft ID
+        window.getCurrentDraftId = function () {
+            return currentDraftId;
+        };
+
+        function loadDefaultContent() {
+            const content = document.getElementById('editableContent');
+            if (!content) return;
+            content.innerHTML = '';
+
+            try {
+                const p = createParagraphBlock();
+                content.appendChild(p);
+
+                const sign = createSignatureBlock();
+                content.appendChild(sign);
+
+            } catch (e) { console.error(e); }
+        }
+
+        function setupEventListeners() {
+            const btnMap = {
+                'addParagraphBtn': addParagraph,
+                'addButtonBtn': addButton,
+                'addSignatureBtn': addSignature,
+                'addCTABtn': addCTAButton,
+                'loadDefaultBtn': loadDefaultContent,
+                'saveContentBtn': saveEmailContent
+            };
+            for (const [id, func] of Object.entries(btnMap)) {
+                const btn = document.getElementById(id);
+                if (btn) btn.addEventListener('click', (e) => { e.preventDefault(); func(); });
+            }
+
+            const formatMap = {
+                'boldBtn': () => formatText('bold'),
+                'italicBtn': () => formatText('italic'),
+                'underlineBtn': () => formatText('underline'),
+                'linkBtn': addLink,
+                'increaseFontBtn': () => changeFontSize(1),
+                'decreaseFontBtn': () => changeFontSize(-1),
+                'alignLeftBtn': () => alignText('left'),
+                'alignCenterBtn': () => alignText('center'),
+                'alignRightBtn': () => alignText('right')
+            };
+            for (const [id, func] of Object.entries(formatMap)) {
+                const btn = document.getElementById(id);
+                if (btn) btn.addEventListener('click', (e) => { e.preventDefault(); func(); });
+            }
+
+            const textColorBtn = document.getElementById('textColorBtn');
+            const textColorPicker = document.getElementById('textColorPicker');
+            if (textColorBtn) {
+                textColorBtn.onclick = () => textColorPicker.click();
+                textColorPicker.oninput = function () {
+                    const c = this.value;
+                    document.getElementById('textColorPreview').style.background = c;
+                    document.getElementById('textColorLabel').textContent = c;
+                    changeTextColor(c);
+                };
+            }
+
+            document.getElementById('sidebarToggle').onclick = toggleSidebar;
+
+            document.addEventListener('click', function (e) {
+                const block = e.target.closest('.content-block');
+                if (block) selectBlock(block);
+                else if (!e.target.closest('.toolbar') && !e.target.closest('.modal-overlay')) deselectAllBlocks();
+            });
+
+            setupModalListeners();
+
+            // Listen for placeholder insertion from parent window
+            window.addEventListener('message', function (event) {
+                if (event.data && event.data.type === 'INSERT_PLACEHOLDER') {
+                    insertPlaceholderIntoContent(event.data.placeholder);
+                }
+            });
+        }
+
+        // Insert placeholder into email content
+        function insertPlaceholderIntoContent(placeholder) {
+            const content = document.getElementById('editableContent');
+            if (!content) return;
+
+            // If there's a selected block, insert into it
+            if (selectedBlock) {
+                const editableText = selectedBlock.querySelector('.editable-text');
+                if (editableText) {
+                    // Get current selection or cursor position
+                    const selection = window.getSelection();
+
+                    if (selection.rangeCount > 0) {
+                        const range = selection.getRangeAt(0);
+
+                        // Check if selection is within the editable text
+                        if (editableText.contains(range.commonAncestorContainer)) {
+                            // Insert placeholder at cursor position
+                            const placeholderNode = document.createTextNode(placeholder);
+                            range.deleteContents();
+                            range.insertNode(placeholderNode);
+
+                            // Move cursor after placeholder
+                            range.setStartAfter(placeholderNode);
+                            range.setEndAfter(placeholderNode);
+                            selection.removeAllRanges();
+                            selection.addRange(range);
+
+                            editableText.focus();
+                            return;
+                        }
+                    }
+
+                    // If no selection or selection not in editable text, append to end
+                    editableText.innerHTML += placeholder;
+                    editableText.focus();
+                    return;
+                }
+            }
+
+            // If no selected block, do nothing — placeholder must be inserted into subject or a selected block
+            return;
+        }
+
+        function safeInsert(element) {
+            const content = document.getElementById('editableContent');
+            if (!content) return;
+            content.appendChild(element);
+            selectBlock(element);
+            const txt = element.querySelector('.editable-text');
+            if (txt) txt.focus();
+        }
+
+        function addParagraph() {
+            const p = createParagraphBlock();
+            safeInsert(p);
+        }
+
+        function addButton() {
+            const btn = createButtonBlock('Butona Tıkla', 'https://nationalcrm.com', '#ffffff', '#FF6200', 30, 15, 'center');
+            safeInsert(btn);
+        }
+
+        function addSignature() {
+            const sign = createSignatureBlock();
+            document.getElementById('editableContent').appendChild(sign);
+            selectBlock(sign);
+        }
+
+        function createCTAButtonBlock() {
+            return createButtonBlock("National CRM'yi Keşfet", 'https://nationalcrm.com', '#ffffff', '#FF6200', 30, 15, 'center');
+        }
+
+        function addCTAButton() {
+            const btn = createCTAButtonBlock();
+            document.getElementById('editableContent').appendChild(btn);
+            selectBlock(btn);
+        }
+
+        function createParagraphBlock() {
+            const div = document.createElement('div');
+            div.className = 'content-block paragraph-block';
+            div.innerHTML = `
+                <div class="block-controls">
+                    <button class="block-control-btn align-btn" data-align="left" title="Sola">◀</button>
+                    <button class="block-control-btn align-btn" data-align="center" title="Ortala">▣</button>
+                    <button class="block-control-btn align-btn" data-align="right" title="Sağa">▶</button>
+                    <div style="width:1px; background:#ddd; margin:0 2px;"></div>
+                    <button class="block-control-btn move-up-btn" title="Yukarı">↑</button>
+                    <button class="block-control-btn move-down-btn" title="Aşağı">↓</button>
+                    <button class="block-control-btn delete-btn" title="Sil">✕</button>
+                </div>
+                <p class="editable-text" contenteditable="true" style="font-size:16px; color:#222;" 
+                   onfocus="if(this.innerText.trim() === 'Yeni paragraf yazın...') { this.innerText = ''; }">
+                    Yeni paragraf yazın...
+                </p>
+            `;
+            attachBlockEvents(div);
+            return div;
+        }
+
+        function createButtonBlock(text, url, color, bg, radius, padding, align) {
+            const div = document.createElement('div');
+            div.className = 'content-block button-block';
+            div.style.textAlign = align;
+            div.dataset.btnData = JSON.stringify({ text, url, color, bg, radius, padding, align });
+            div.innerHTML = `
+                <div class="block-controls">
+                    <button class="block-control-btn align-btn" data-align="left" title="Sola">◀</button>
+                    <button class="block-control-btn align-btn" data-align="center" title="Ortala">▣</button>
+                    <button class="block-control-btn align-btn" data-align="right" title="Sağa">▶</button>
+                    <div style="width:1px; background:#ddd; margin:0 2px;"></div>
+                    <button class="block-control-btn move-up-btn">↑</button>
+                    <button class="block-control-btn move-down-btn">↓</button>
+                    <button class="block-control-btn edit-btn">⚙️</button>
+                    <button class="block-control-btn delete-btn">✕</button>
+                </div>
+                <a href="${url}" class="email-button" target="_blank" style="color:${color}; background: linear-gradient(135deg, ${bg} 0%, #F81373 100%); border-radius:${radius}px; padding:${padding}px 40px;">
+                    ${text}
+                </a>
+            `;
+            attachBlockEvents(div);
+            return div;
+        }
+
+        function createSignatureBlock() {
+            const div = document.createElement('div');
+            div.className = 'content-block signature-block';
+            div.innerHTML = `
+                <div class="block-controls">
+                    <button class="block-control-btn align-btn" data-align="left" title="Sola">◀</button>
+                    <button class="block-control-btn align-btn" data-align="center" title="Ortala">▣</button>
+                    <button class="block-control-btn align-btn" data-align="right" title="Sağa">▶</button>
+                    <div style="width:1px; background:#ddd; margin:0 2px;"></div>
+                    <button class="block-control-btn move-up-btn">↑</button>
+                    <button class="block-control-btn move-down-btn">↓</button>
+                    <button class="block-control-btn delete-btn">✕</button>
+                </div>`;
+            attachBlockEvents(div);
+            return div;
+        }
+
+        function attachBlockEvents(block) {
+            block.querySelector('.delete-btn').onclick = (e) => {
+                e.stopPropagation();
+                if (confirm('Silmek istediğine emin misin?')) { block.remove(); }
+            };
+
+            const upBtn = block.querySelector('.move-up-btn');
+            if (upBtn) upBtn.onclick = (e) => {
+                e.stopPropagation();
+                if (block.previousElementSibling) { block.parentNode.insertBefore(block, block.previousElementSibling); }
+            };
+
+            const downBtn = block.querySelector('.move-down-btn');
+            if (downBtn) downBtn.onclick = (e) => {
+                e.stopPropagation();
+                if (block.nextElementSibling) { block.parentNode.insertBefore(block.nextElementSibling, block); }
+            };
+
+            const editBtn = block.querySelector('.edit-btn');
+            if (editBtn) editBtn.onclick = (e) => { e.stopPropagation(); openButtonModal(block); };
+
+            block.querySelectorAll('.align-btn').forEach(btn => {
+                btn.onclick = (e) => {
+                    e.stopPropagation();
+                    const align = btn.dataset.align;
+                    block.style.textAlign = align;
+                    if (block.classList.contains('button-block')) {
+                        const data = JSON.parse(block.dataset.btnData || '{}');
+                        data.align = align;
+                        block.dataset.btnData = JSON.stringify(data);
+                    }
+                };
+            });
+        }
+
+        function selectBlock(block) {
+            deselectAllBlocks();
+            block.classList.add('selected');
+            selectedBlock = block;
+        }
+        function deselectAllBlocks() {
+            document.querySelectorAll('.content-block').forEach(b => b.classList.remove('selected'));
+            selectedBlock = null;
+        }
+        function toggleSidebar() {
+            sidebarCollapsed = !sidebarCollapsed;
+            document.getElementById('builderContainer').classList.toggle('sidebar-collapsed', sidebarCollapsed);
+        }
+        function formatText(cmd) { document.execCommand(cmd, false, null); }
+        function addLink() { const url = prompt('URL:', 'https://'); if (url) document.execCommand('createLink', false, url); }
+        function changeFontSize(d) {
+            currentFontSize = Math.max(12, Math.min(32, currentFontSize + d));
+            document.execCommand('fontSize', false, '7');
+            const fonts = document.getElementsByTagName("font");
+            for (let i = 0; i < fonts.length; ++i) {
+                if (fonts[i].size === "7") {
+                    fonts[i].removeAttribute("size");
+                    fonts[i].style.fontSize = currentFontSize + "px";
+                }
+            }
+            document.getElementById('fontSizeDisplay').textContent = currentFontSize + 'px';
+        }
+        function changeTextColor(c) { document.execCommand('foreColor', false, c); }
+        function alignText(align) {
+            if (selectedBlock) {
+                if (selectedBlock.classList.contains('button-block')) selectedBlock.style.textAlign = align;
+                else document.execCommand('justify' + align, false, null);
+            }
+        }
+
+        function setupModalListeners() {
+            // Slider ve Color inputları için görsel güncelleme
+            ['buttonRadius', 'buttonPadding', 'buttonTextColor', 'buttonBgColor'].forEach(id => {
+                const el = document.getElementById(id);
+                el.oninput = function () {
+                    const suffix = (id.includes('Color')) ? '' : 'px';
+                    const displayId = id.includes('Value') ? id : (id + (id.includes('Color') ? 'Display' : 'Value'));
+                    const displayEl = document.getElementById(displayId);
+                    if (displayEl) displayEl.textContent = this.value + suffix;
+
+                    // Canlı Önizleme Tetikle
+                    updateLivePreview();
+                }
+            });
+
+            // Text Inputları için Canlı Önizleme
+            ['buttonText', 'buttonURL'].forEach(id => {
+                document.getElementById(id).addEventListener('input', updateLivePreview);
+            });
+
+            // Hizalama Butonları için Canlı Önizleme
+            document.querySelectorAll('#buttonModal .preview-align-btn').forEach(btn => {
+                btn.onclick = function () {
+                    buttonAlign = this.dataset.align;
+                    updateLivePreview();
+                };
+            });
+
+            document.getElementById('saveButtonBtn').onclick = saveButtonChanges;
+            document.getElementById('cancelButtonBtn').onclick = revertAndCloseModal;
+            document.getElementById('deleteButtonBtn').onclick = () => { if (currentEditingButton) { currentEditingButton.remove(); closeButtonModal(); } };
+        }
+
+        function openButtonModal(block) {
+            currentEditingButton = block;
+            const data = JSON.parse(block.dataset.btnData || '{}');
+
+            // Orijinal veriyi sakla (İptal durumu için)
+            originalButtonData = { ...data };
+
+            document.getElementById('buttonText').value = data.text;
+            document.getElementById('buttonURL').value = data.url;
+            document.getElementById('buttonTextColor').value = data.color;
+            document.getElementById('buttonBgColor').value = data.bg;
+            document.getElementById('buttonRadius').value = data.radius;
+            document.getElementById('buttonPadding').value = data.padding;
+            buttonAlign = data.align;
+
+            document.getElementById('buttonTextColorDisplay').textContent = data.color;
+            document.getElementById('buttonBgColorDisplay').textContent = data.bg;
+            document.getElementById('buttonRadiusValue').textContent = data.radius + 'px';
+            document.getElementById('buttonPaddingValue').textContent = data.padding + 'px';
+
+            document.getElementById('buttonModal').classList.add('active');
+        }
+
+        // Canlı Önizleme Fonksiyonu
+        function updateLivePreview() {
+            if (!currentEditingButton) return;
+
+            const text = document.getElementById('buttonText').value;
+            const url = document.getElementById('buttonURL').value;
+            const color = document.getElementById('buttonTextColor').value;
+            const bg = document.getElementById('buttonBgColor').value;
+            const radius = document.getElementById('buttonRadius').value;
+            const padding = document.getElementById('buttonPadding').value;
+
+            const btnLink = currentEditingButton.querySelector('.email-button');
+
+            // DOM üzerinde anlık değişiklik
+            btnLink.textContent = text;
+            btnLink.style.color = color;
+            btnLink.style.background = `linear-gradient(135deg, ${bg} 0%, #F81373 100%)`;
+            btnLink.style.borderRadius = radius + 'px';
+            btnLink.style.padding = padding + 'px 40px';
+            currentEditingButton.style.textAlign = buttonAlign;
+        }
+
+        // İptal Butonu Mantığı
+        function revertAndCloseModal() {
+            if (currentEditingButton && originalButtonData) {
+                // Eski verileri geri yükle
+                const btnLink = currentEditingButton.querySelector('.email-button');
+                const data = originalButtonData;
+
+                btnLink.textContent = data.text;
+                btnLink.href = data.url; // URL görselde değişmez ama DOM'da düzeltiyoruz
+                btnLink.style.color = data.color;
+                btnLink.style.background = `linear-gradient(135deg, ${data.bg} 0%, #F81373 100%)`;
+                btnLink.style.borderRadius = data.radius + 'px';
+                btnLink.style.padding = data.padding + 'px 40px';
+                currentEditingButton.style.textAlign = data.align;
+
+                // Dataset'i de eski haline getir (gerçi değişmedi ama garanti olsun)
+                currentEditingButton.dataset.btnData = JSON.stringify(data);
+            }
+            closeButtonModal();
+        }
+
+        function saveButtonChanges() {
+            if (!currentEditingButton) return;
+            // Değerler zaten DOM'da güncel (live preview sayesinde)
+            // Sadece dataset'i son haliyle güncelliyoruz ki sonraki açılışta doğru gelsin.
+            const text = document.getElementById('buttonText').value;
+            const url = document.getElementById('buttonURL').value;
+            const color = document.getElementById('buttonTextColor').value;
+            const bg = document.getElementById('buttonBgColor').value;
+            const radius = document.getElementById('buttonRadius').value;
+            const padding = document.getElementById('buttonPadding').value;
+
+            // Link href özelliğini burada kesinleştiriyoruz
+            currentEditingButton.querySelector('.email-button').href = url;
+
+            currentEditingButton.dataset.btnData = JSON.stringify({ text, url, color, bg, radius, padding, align: buttonAlign });
+
+            // Orijinal veriyi sıfırla
+            originalButtonData = null;
+            closeButtonModal();
+        }
+
+        function closeButtonModal() {
+            document.getElementById('buttonModal').classList.remove('active');
+            currentEditingButton = null;
+            originalButtonData = null;
+        }
+
+        // Save email content (for embedded mode)
+        function saveEmailContent() {
+            if (!isEmbeddedMode) return;
+
+            try {
+                const emailContainer = document.getElementById('emailContainer');
+                if (!emailContainer) {
+                    alert('Email içeriği bulunamadı');
+                    return;
+                }
+
+                // Notify parent window that content is saved
+                if (window.parent && window.parent !== window) {
+                    window.parent.postMessage({
+                        type: 'EMAIL_CONTENT_SAVED',
+                        success: true
+                    }, '*');
+                }
+
+                // Show success message
+                const saveBtn = document.getElementById('saveContentBtn');
+                if (saveBtn) {
+                    const originalText = saveBtn.innerHTML;
+                    saveBtn.innerHTML = '<span>✅</span> Kaydedildi';
+                    saveBtn.disabled = true;
+                    setTimeout(() => {
+                        saveBtn.innerHTML = originalText;
+                        saveBtn.disabled = false;
+                    }, 2000);
+                }
+            } catch (error) {
+                console.error('Error saving email content:', error);
+                alert('Email içeriği kaydedilirken hata oluştu');
+            }
+        }
+
+
+    </script>
+</body>
+
+</html>

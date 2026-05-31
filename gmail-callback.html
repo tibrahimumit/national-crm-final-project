@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gmail Bağlanıyor - National CRM</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: var(--surface-light);
+    }
+
+    .callback-container {
+      background: var(--white);
+      border-radius: 15px;
+      padding: 50px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      max-width: 500px;
+    }
+
+    .spinner {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 30px;
+      border: 4px solid var(--surface-light);
+      border-top: 4px solid var(--primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    h2 {
+      margin: 0 0 15px 0;
+      color: var(--text-primary);
+      font-size: 24px;
+    }
+
+    p {
+      margin: 0 0 25px 0;
+      color: #666;
+      font-size: 16px;
+    }
+
+    .error-box {
+      background: #FEE;
+      border: 1px solid #FCC;
+      color: #C33;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 20px;
+      display: none;
+    }
+
+    .error-box.active {
+      display: block;
+    }
+
+    .btn-back {
+      padding: 12px 24px;
+      background: var(--primary);
+      color: var(--white);
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-decoration: none;
+      display: inline-block;
+      margin-top: 15px;
+    }
+
+    .btn-back:hover {
+      background: #E55800;
+    }
+  </style>
+</head>
+<body>
+  <div class="callback-container">
+    <div class="spinner"></div>
+    <h2 id="statusTitle">Gmail Bağlanıyor</h2>
+    <p id="statusMessage">Hesabınız doğrulanıyor, lütfen bekleyin...</p>
+    <div class="error-box" id="errorBox"></div>
+    <a href="#" class="btn-back" id="backBtn" style="display: none;">Geri Dön</a>
+  </div>
+
+  <script type="module">
+    import { handleGmailCallback } from './js/gmail-auth.js';
+
+    // Get URL parameters
+    const urlParams = new URLSearchParams(window.location.search);
+    const code = urlParams.get('code');
+    const state = urlParams.get('state');
+    const error = urlParams.get('error');
+
+    const statusTitle = document.getElementById('statusTitle');
+    const statusMessage = document.getElementById('statusMessage');
+    const errorBox = document.getElementById('errorBox');
+    const backBtn = document.getElementById('backBtn');
+    const spinner = document.querySelector('.spinner');
+
+    async function processCallback() {
+      try {
+        // Check for OAuth errors
+        if (error) {
+          throw new Error(`OAuth hata: ${error}`);
+        }
+
+        if (!code || !state) {
+          throw new Error('Geçersiz callback parametreleri');
+        }
+
+        console.log('Processing Gmail OAuth callback...');
+
+        // Handle the callback and exchange code for tokens
+        const result = await handleGmailCallback(code, state);
+
+        console.log('Gmail successfully connected for organization:', result.organizationId);
+
+        // Show success message
+        spinner.style.display = 'none';
+        statusTitle.textContent = 'Başarılı!';
+        statusMessage.textContent = 'Gmail hesabınız başarıyla bağlandı. Yönlendiriliyorsunuz...';
+
+        // Set flag to show success message
+        sessionStorage.setItem('gmail_just_connected', 'true');
+
+        // Redirect back to the page that initiated the auth
+        setTimeout(() => {
+          const returnUrl = sessionStorage.getItem('gmail_auth_return_url') || 'dashboard.html';
+          // Clean up session storage
+          sessionStorage.removeItem('gmail_auth_return_url');
+          sessionStorage.removeItem('gmail_auth_org_id');
+
+          window.location.href = returnUrl;
+        }, 1500);
+
+      } catch (error) {
+        console.error('Error processing Gmail callback:', error);
+
+        // Show error message
+        spinner.style.display = 'none';
+        statusTitle.textContent = 'Bir Hata Oluştu';
+        statusMessage.textContent = 'Gmail hesabınız bağlanırken bir sorun oluştu.';
+        errorBox.textContent = error.message;
+        errorBox.classList.add('active');
+
+        // Show back button
+        backBtn.style.display = 'inline-block';
+
+        // Try to get organization ID from session storage
+        const organizationId = sessionStorage.getItem('gmail_auth_org_id');
+        if (organizationId) {
+          backBtn.href = `/organizations/detail.html?id=${organizationId}`;
+        } else {
+          backBtn.href = 'dashboard.html';
+        }
+      }
+    }
+
+    // Start processing
+    processCallback();
+  </script>
+</body>
+</html>

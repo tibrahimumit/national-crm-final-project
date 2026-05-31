@@ -1,0 +1,3054 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>National CRM - Organizasyon Detay</title>
+  <link rel="icon" type="image/png" href="../images/logo.png">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/activities.css">
+  <link rel="stylesheet" href="../css/notifications.css">
+  <link href="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/css/tom-select.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/js/tom-select.complete.min.js"></script>
+  <style>
+    /* TomSelect Custom Styling */
+    .ts-wrapper.form-input {
+      padding: 0 !important;
+      border: none !important;
+      background: none !important;
+      box-shadow: none !important;
+      height: auto !important;
+    }
+    .ts-control {
+      border: 2px solid #E0E0E0 !important;
+      border-radius: 10px !important;
+      padding: 12px 16px !important;
+      font-size: 14px !important;
+      font-family: inherit !important;
+      min-height: 44px !important;
+      box-shadow: none !important;
+      transition: border-color 0.3s !important;
+      background: #fff !important;
+      display: flex !important;
+      align-items: center !important;
+    }
+    .ts-wrapper.focus .ts-control {
+      outline: none !important;
+      border-color: #FF6200 !important;
+      box-shadow: none !important;
+    }
+    .ts-control > input {
+      font-size: 14px !important;
+    }
+    /* Override main-content for full-width layout on detail page */
+    .main-content {
+      margin-left: 260px !important;
+      margin-right: 0 !important;
+      padding: 30px 30px 0 30px !important;
+      width: calc(100% - 260px) !important;
+      max-width: none !important;
+    }
+
+    /* When sidebar is collapsed */
+    .main-content.expanded {
+      margin-left: 70px !important;
+      width: calc(100% - 70px) !important;
+    }
+
+    .detail-header {
+      margin-bottom: 30px;
+      width: 100%;
+      padding: 0;
+    }
+
+    .detail-title {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 25px;
+    }
+
+    .detail-title h1 {
+      margin: 0;
+      color: var(--text-primary);
+      font-size: 28px;
+    }
+
+    .back-btn {
+      padding: 12px 24px;
+      background: var(--white);
+      border: 2px solid #E0E0E0;
+      color: var(--text-primary);
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .back-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 0;
+      width: fit-content;
+    }
+
+    .tab {
+      padding: 10px 24px;
+      background: none;
+      border: none;
+      border-radius: 8px;
+      color: #666;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab:hover:not(.active) {
+      background: #f8fafc;
+      color: #334155;
+    }
+
+    .tab.active {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 4px 12px rgba(255, 98, 0, 0.2);
+    }
+
+    .tab svg {
+      width: 16px;
+      height: 16px;
+      stroke-width: 2.5;
+    }
+
+    .tab-content {
+      display: none;
+      background: var(--white);
+      padding: 40px;
+      border-radius: 15px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      margin-top: 30px;
+      width: 100%;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .detail-form {
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+      width: 100%;
+    }
+
+    /* Override form-row to 3 columns for detail page */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .form-row.single {
+      grid-template-columns: 1fr;
+    }
+
+    .form-row.two-columns {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .form-row.four-columns {
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 5px;
+      justify-content: flex-end;
+      padding-top: 25px;
+      border-top: 1px solid #E0E0E0;
+    }
+
+    .btn-update {
+      padding: 14px 28px;
+      background: var(--primary);
+      color: var(--white);
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-update:hover {
+      background: #E55800;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px rgba(255, 98, 0, 0.3);
+    }
+
+    .btn-delete {
+      padding: 14px 28px;
+      background: #FEE;
+      color: #C33;
+      border: 2px solid #FCC;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-delete:hover {
+      background: #C33;
+      color: var(--white);
+      border-color: #C33;
+    }
+
+    .empty-tab {
+      text-align: center;
+      padding: 80px 50px;
+      color: #999;
+    }
+
+    .empty-tab svg {
+      width: 70px;
+      height: 70px;
+      margin-bottom: 20px;
+      color: #E0E0E0;
+    }
+
+    .empty-tab h3 {
+      margin: 0 0 12px 0;
+      color: var(--text-primary);
+      font-size: 20px;
+    }
+
+    .empty-tab p {
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .confirm-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 2000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .confirm-modal.active {
+      display: flex;
+    }
+
+    .confirm-content {
+      background: var(--white);
+      border-radius: 15px;
+      width: 90%;
+      max-width: 450px;
+      padding: 35px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .confirm-content h3 {
+      margin: 0 0 18px 0;
+      color: var(--text-primary);
+      font-size: 22px;
+    }
+
+    .confirm-content p {
+      margin: 0 0 28px 0;
+      color: #666;
+      font-size: 15px;
+    }
+
+    .confirm-buttons {
+      display: flex;
+      gap: 15px;
+      justify-content: flex-end;
+    }
+
+    .drafts-table-container {
+      margin-top: 20px;
+      width: 100%;
+    }
+
+    .connect-prompt {
+      text-align: center;
+      padding: 80px 50px;
+      background: var(--surface-accent);
+      border-radius: 12px;
+      margin: 0;
+      margin-bottom: 0;
+    }
+
+    /* Gmail bağlantı — küçük sade */
+    .gmail-connect-box {
+      text-align: center;
+      padding: 40px 20px;
+      background: #FAFAFA;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      border: 1px solid #EEE;
+    }
+
+    .gmail-connect-box p {
+      margin: 0;
+      color: #999;
+      font-size: 14px;
+    }
+
+    .gmail-connected-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: #FAFAFA;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      border: 1px solid #EEEEEE;
+    }
+
+    .connected-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .connected-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .connected-icon {
+      display: none;
+    }
+
+    .btn-refresh-messages {
+      padding: 7px 14px;
+      background: white;
+      color: #555;
+      border: 1.5px solid #E0E0E0;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-refresh-messages:hover {
+      border-color: #FF6200;
+      color: #FF6200;
+    }
+
+    .btn-refresh-messages:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Thread listesi */
+    .message-thread {
+      background: white;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      overflow: hidden;
+      border: 1px solid #EEEEEE;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .thread-header {
+      padding: 14px 20px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: white;
+      transition: background 0.15s;
+    }
+
+    .thread-header:hover {
+      background: #fafafa;
+    }
+
+    .thread-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .thread-subject {
+      font-weight: 600;
+      font-size: 14px;
+      color: #222;
+      margin: 0 0 4px 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .thread-meta {
+      display: flex;
+      gap: 12px;
+      font-size: 12px;
+      color: #888;
+    }
+
+    .thread-count {
+      background: #f0f0f0;
+      color: #666;
+      padding: 3px 8px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .thread-toggle {
+      margin-left: 10px;
+      transition: transform 0.2s;
+      color: #999;
+    }
+
+    .thread-toggle.expanded {
+      transform: rotate(180deg);
+    }
+
+    /* Açılan mesaj listesi */
+    .thread-messages {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      border-top: 2px solid #FF6200;
+      background: #f7f8fa;
+      padding: 10px 14px;
+    }
+
+    .thread-messages.expanded {
+      display: flex;
+    }
+
+    /* Mesaj satırları — turuncu/mavi */
+    .message-item {
+      padding: 11px 16px;
+      border-radius: 8px;
+      border-left: 3px solid #4A90D9;
+      background: #F0F5FF;
+      cursor: pointer;
+      transition: filter 0.15s;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+
+    .message-item.mine {
+      border-left-color: #FF6200;
+      background: #FFFAF7;
+    }
+
+    .message-item:hover {
+      filter: brightness(0.96);
+    }
+
+    .message-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .message-from {
+      font-weight: 600;
+      font-size: 13px;
+      color: #333;
+    }
+
+    .message-date {
+      font-size: 11px;
+      color: #aaa;
+      white-space: nowrap;
+    }
+
+    .message-snippet {
+      font-size: 13px;
+      color: #777;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+
+    .message-snippet:hover {
+      color: var(--primary);
+    }
+
+    /* Seçim kontrolü — uyumlu küçük */
+    .selection-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      background: #FAFAFA;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      border: 1px solid #EEEEEE;
+      flex-wrap: wrap;
+    }
+
+    .selection-info {
+      font-size: 13px;
+      color: #666;
+    }
+
+    .selection-buttons {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-select-all,
+    .btn-deselect-all {
+      padding: 5px 11px;
+      background: white;
+      border: 1.5px solid #E0E0E0;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: #555;
+    }
+
+    .btn-select-all:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-deselect-all:hover {
+      border-color: #C33;
+      color: #C33;
+    }
+
+    .btn-download-prompt {
+      padding: 5px 11px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-download-prompt:hover:not(:disabled) {
+      background: #E55800;
+    }
+
+    .btn-download-prompt:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-send-message {
+      padding: 5px 12px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: 8px;
+    }
+
+    .btn-send-message:hover {
+      background: #E55800;
+    }
+
+    .message-checkbox {
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+      margin-right: 10px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .thread-checkbox {
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+      margin-right: 10px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .thread-header-with-checkbox {
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    .message-item-with-checkbox {
+      display: flex;
+      align-items: flex-start;
+    }
+
+    .message-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* Mesaj detay modal — sade */
+    .message-detail-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.35);
+      z-index: 2000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .message-detail-modal.active {
+      display: flex;
+    }
+
+    .message-detail-content {
+      background: white;
+      border-radius: 10px;
+      width: 92%;
+      max-width: 720px;
+      max-height: 85vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
+      border-top: 3px solid #FF6200;
+    }
+
+    .message-detail-header {
+      padding: 16px 22px;
+      background: #FF6200;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .message-detail-header h3 {
+      margin: 0;
+      color: white;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.4;
+      word-break: break-word;
+      flex: 1;
+    }
+
+    .message-detail-meta {
+      padding: 10px 22px;
+      background: #FAFAFA;
+      border-bottom: 1px solid #F0F0F0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      color: #666;
+      flex-shrink: 0;
+    }
+
+    .message-detail-meta strong {
+      color: #999;
+      font-weight: 600;
+      min-width: 52px;
+      display: inline-block;
+    }
+
+    .message-detail-body {
+      padding: 20px 22px;
+      line-height: 1.8;
+      color: #444;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      font-size: 14px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .message-detail-footer {
+      padding: 12px 22px;
+      border-top: 1px solid #F0F0F0;
+      display: flex;
+      justify-content: flex-end;
+      background: #FAFAFA;
+      flex-shrink: 0;
+    }
+
+    .btn-close-modal {
+      padding: 8px 20px;
+      background: white;
+      color: #666;
+      border: 1.5px solid #E0E0E0;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-close-modal:hover {
+      border-color: #FF6200;
+      color: #FF6200;
+    }
+
+    /* Reply modal — büyük iframe */
+    #sendMailModal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 3000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #sendMailModal.active,
+    #sendMailModal[style*="flex"] {
+      display: flex !important;
+    }
+
+    /* Detail Content Wrapper */
+    .detail-content-wrapper {
+      position: relative;
+      min-height: 400px;
+    }
+
+    /* Loading Overlay for Detail Page */
+    .loading-overlay-detail {
+      display: none;
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--white);
+      border-radius: 15px;
+      justify-content: center;
+      align-items: center;
+      z-index: 10;
+      min-height: 400px;
+    }
+
+    .loading-overlay-detail.active {
+      display: flex;
+    }
+
+    .spinner-small {
+      width: 40px;
+      height: 40px;
+      border: 4px solid #F0F0F0;
+      border-top: 4px solid var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    .detail-form.hidden {
+      display: none;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    @media (max-width: 1200px) {
+
+      .tab-content,
+      .detail-header,
+      .detail-form {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .detail-header {
+        padding: 25px;
+      }
+
+      .detail-title {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+      }
+
+      .tabs {
+        overflow-x: auto;
+        white-space: nowrap;
+      }
+
+      .tab-content {
+        padding: 25px;
+      }
+
+      /* Revert form to single column on mobile */
+      .form-row,
+      .form-row.four-columns {
+        grid-template-columns: 1fr;
+      }
+
+      .action-buttons {
+        flex-direction: column;
+      }
+
+      .btn-update,
+      .btn-delete {
+        width: 100%;
+      }
+
+      .confirm-content {
+        padding: 25px;
+      }
+    }
+
+    /* Override menu item styles for orange theme */
+    .menu-item:hover {
+      background: rgba(255, 98, 0, 0.1) !important;
+      color: var(--primary) !important;
+    }
+
+    .menu-item.active {
+      background: rgba(255, 98, 0, 0.1) !important;
+      color: var(--primary) !important;
+      border-left: 4px solid var(--primary) !important;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Üst Navbar -->
+  <nav class="navbar">
+    <div class="navbar-left">
+      <button class="menu-toggle" id="menuToggle">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <img src="../images/logo.png" alt="National CRM" class="navbar-logo">
+      <span class="navbar-brand">National CRM</span>
+    </div>
+    <div class="navbar-right">
+      <!-- Notification Bell -->
+      <div class="notification-icon-wrapper" style="position: relative; margin-right: 20px; cursor: pointer;">
+        <a href="/notifications/" style="color: inherit; text-decoration: none; display: flex;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span id="notificationBadge" class="notification-badge" style="display: none;">0</span>
+        </a>
+      </div>
+      <!-- User info moved to sidebar -->
+      <div class="navbar-right">
+        <!-- User info moved to sidebar -->
+      </div>
+    </div>
+  </nav>
+
+  <!-- Sol Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-menu">
+      <a href="/dashboard/" class="menu-item active" data-page="organizations">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+        <span>Organizasyonlar</span>
+      </a>
+      <a href="#" class="menu-item submenu-item active">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+          <polyline points="10 9 9 9 8 9"></polyline>
+        </svg>
+        <span>Organizasyon Detayı</span>
+      </a>
+      <a href="/mail/" class="menu-item submenu-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path
+            d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z">
+          </path>
+        </svg>
+        <span>Mail Gönder</span>
+      </a>
+      <a href="/mail/bulk.html" class="menu-item submenu-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          <line x1="9" y1="10" x2="15" y2="10"></line>
+          <line x1="12" y1="7" x2="12" y2="13"></line>
+        </svg>
+        <span>Org Toplu Mail</span>
+      </a>
+
+      <a href="/notifications/" class="menu-item" data-page="notifications">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+        </svg>
+        <span>Bildirimler</span>
+      </a>
+
+      <a href="/leads/" class="menu-item" data-page="leads">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="8.5" cy="7" r="4"></circle>
+          <line x1="20" y1="8" x2="20" y2="14"></line>
+          <line x1="23" y1="11" x2="17" y2="11"></line>
+        </svg>
+        <span>Lead Yönetimi</span>
+      </a>
+
+      <div class="sidebar-divider"></div>
+
+      <a href="/performance/" class="menu-item" data-page="performance">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 20V10"></path>
+          <path d="M18 20V4"></path>
+          <path d="M6 20v-4"></path>
+        </svg>
+        <span>Performans & KPI</span>
+      </a>
+      <a href="/users/" style="display: none;" class="admin-only-menu menu-item" data-page="users">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+        <span>Kullanıcılar</span>
+      </a>
+    </div>
+
+    <div class="sidebar-user-section">
+      <div class="sidebar-user-info">
+        <div class="user-avatar" id="sidebarUserAvatar">-</div>
+        <span class="user-name" id="sidebarUserName">Yükleniyor...</span>
+      </div>
+      <button class="sidebar-logout-btn" id="sidebarLogoutBtn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+          <polyline points="16 17 21 12 16 7"></polyline>
+          <line x1="21" y1="12" x2="9" y2="12"></line>
+        </svg>
+        <span>Çıkış Yap</span>
+      </button>
+    </div>
+  </aside>
+  <!-- Ana İçerik Alanı -->
+  <main class="main-content" id="mainContent">
+    <div class="detail-header">
+      <div class="detail-title">
+        <a href="/dashboard/" class="back-btn" style="padding: 10px 16px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          Geri
+        </a>
+        <h1 id="organizationName" style="font-size: 32px; font-weight: 800; letter-spacing: -0.5px;">Yükleniyor...</h1>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="info">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
+            <polyline points="13 2 13 9 20 9"></polyline>
+          </svg>
+          Bilgiler
+        </button>
+        <button class="tab" data-tab="messages">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+            <polyline points="22,6 12,13 2,6"></polyline>
+          </svg>
+          Mesajlar
+        </button>
+        <button class="tab" data-tab="activities">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+          Aktiviteler
+        </button>
+      </div>
+    </div>
+
+    <!-- Bilgiler Sekmesi -->
+    <div class="tab-content active" id="infoTab">
+      <!-- Detail Content Wrapper -->
+      <div class="detail-content-wrapper">
+        <!-- Loading Spinner -->
+        <div class="loading-overlay-detail" id="loadingOverlayDetail">
+          <div class="spinner-small"></div>
+        </div>
+
+        <form class="detail-form" id="detailForm">
+          <div id="formMessage"></div>
+
+          <div class="form-row two-columns">
+            <div class="form-group">
+              <label class="form-label" for="companyName">Firma Adı</label>
+              <input type="text" id="companyName" class="form-input">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="email">E-posta</label>
+              <input type="email" id="email" class="form-input">
+            </div>
+          </div>
+
+          <div class="form-row two-columns">
+            <div class="form-group">
+              <label class="form-label" for="representativeFirstName">Temsilci Adı</label>
+              <input type="text" id="representativeFirstName" class="form-input">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="representativeLastName">Temsilci Soyadı</label>
+              <input type="text" id="representativeLastName" class="form-input">
+            </div>
+          </div>
+
+          <div class="form-row two-columns">
+            <div class="form-group">
+              <label class="form-label" for="phone">Telefon</label>
+              <input type="tel" id="phone" class="form-input">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="representationName">National CRM Temsilcisi</label>
+              <select id="representationName" class="form-input">
+                <option value="">Temsilci Seçin</option>
+                <!-- Temsilciler buraya dinamik olarak eklenecek -->
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row two-columns">
+            <div class="form-group">
+              <label class="form-label" for="city">İl</label>
+              <select id="city" class="form-input">
+                <option value="">İl Seçin</option>
+                <!-- Şehirler buraya dinamik olarak eklenecek -->
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="district">İlçe</label>
+              <select id="district" class="form-input" disabled>
+                <option value="">Lütfen önce il seçin</option>
+                <!-- İlçeler buraya dinamik olarak eklenecek -->
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row two-columns">
+            <div class="form-group">
+              <label class="form-label" for="status">Durum</label>
+              <select id="status" class="form-input">
+                <option value="active">Aktif</option>
+                <option value="passive">Pasif</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="website">Web Sitesi</label>
+              <input type="url" id="website" class="form-input" placeholder="https://www.ornek.com">
+            </div>
+          </div>
+
+          <div class="form-row two-columns">
+            <div class="form-group">
+              <label class="form-label" for="instagram">Instagram</label>
+              <input type="text" id="instagram" class="form-input" placeholder="kullaniciadi">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="facebook">Facebook</label>
+              <input type="text" id="facebook" class="form-input" placeholder="kullaniciadi">
+            </div>
+          </div>
+
+          <div class="form-row two-columns">
+            <div class="form-group">
+              <label class="form-label" for="twitter">X (Twitter)</label>
+              <input type="text" id="twitter" class="form-input" placeholder="kullaniciadi">
+            </div>
+          </div>
+
+          <div class="form-row single">
+            <div class="form-group">
+              <label class="form-label" for="aboutFirm">Firma Hakkında</label>
+              <textarea id="aboutFirm" class="form-input" rows="8"
+                placeholder="Firma hakkında detaylı bilgi..."></textarea>
+            </div>
+          </div>
+
+          <div class="action-buttons">
+            <button type="button" class="btn-delete" id="deleteBtn">Organizasyonu Sil</button>
+            <button type="submit" class="btn-update" id="updateBtn">Güncelle</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Mesajlar Sekmesi -->
+    <div class="tab-content" id="messagesTab">
+
+      <!-- Gmail bağlı değil -->
+      <div id="gmailConnectBox"
+        style="display:none; text-align:center; padding:40px 20px; background:#FAFAFA; border-radius:10px; border:1px solid #EEE; margin-bottom:14px;">
+        <p style="color:#999; font-size:14px; margin:0;">Gmail bağlantısı bulunamadı. Lütfen sidebardan Gmail hesabınızı
+          bağlayın.</p>
+      </div>
+
+      <!-- Gmail bağlı — küçük başlık şeridi -->
+      <div class="gmail-connected-box" id="gmailConnectedBox" style="display:none;">
+        <div class="connected-header">
+          <div class="connected-info">
+            <span
+              style="width:8px;height:8px;border-radius:50%;background:#4CAF50;display:inline-block;flex-shrink:0;"></span>
+            <span style="font-size:13px;font-weight:600;color:#333;">E-posta Mesajları</span>
+            <span id="gmailEmail" style="font-size:12px;color:#999;"></span>
+          </div>
+          <button class="btn-refresh-messages" id="btnRefreshMessages">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 4 23 10 17 10" />
+              <polyline points="1 20 1 14 7 14" />
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+            </svg>
+            Yenile
+          </button>
+        </div>
+      </div>
+
+      <!-- Mesajlar içeriği -->
+      <div id="messagesSection" style="display:none;">
+
+        <!-- Seçim kontrolü — uyumlu küçük -->
+        <div class="selection-controls" id="selectionControls" style="display:none;">
+          <div class="selection-info"><span id="selectedCount">0</span> mesaj seçildi</div>
+          <div class="selection-buttons">
+            <button class="btn-select-all" id="btnSelectAll">Tümünü Seç</button>
+            <button class="btn-deselect-all" id="btnDeselectAll">Seçimi Kaldır</button>
+            <button class="btn-download-prompt" id="btnDownloadPrompt" disabled>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              Prompt İndir
+            </button>
+          </div>
+        </div>
+
+        <!-- Yükleniyor -->
+        <div id="messagesLoading"
+          style="display:none; text-align:center; padding:50px; background:white; border-radius:12px;">
+          <div
+            style="width:36px;height:36px;border:4px solid #E0E0E0;border-top-color:#FF6200;border-radius:50%;margin:0 auto 14px;animation:spin 1s linear infinite;">
+          </div>
+          <p style="color:#999; margin:0;">Mesajlar yükleniyor...</p>
+        </div>
+
+        <!-- Liste -->
+        <div id="messagesList"></div>
+
+        <!-- Boş -->
+        <div id="messagesEmpty"
+          style="display:none; text-align:center; padding:60px 20px; background:white; border-radius:12px;">
+          <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#E0E0E0" stroke-width="2"
+            style="margin-bottom:16px;">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg>
+          <p style="margin:0; color:#aaa; font-size:14px;">Bu organizasyona ait mesaj bulunamadı.</p>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Aktiviteler Sekmesi -->
+    <div class="tab-content" id="activitiesTab">
+      <div class="activities-header">
+        <h2 style="margin: 0;">Aktiviteler</h2>
+        <button class="btn-new-activity" id="btnNewActivity">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          Yeni Aktivite
+        </button>
+      </div>
+
+      <!-- Filters and Search -->
+      <div class="activities-filters">
+        <div class="search-box" style="height: 40px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.35-4.35"></path>
+          </svg>
+          <input type="text" id="activitySearchInput" placeholder="Not, kişi veya telefon numarasına göre ara..."
+            class="filter-input">
+        </div>
+
+        <div class="filter-group">
+          <select id="activityTypeFilter" class="filter-select">
+            <option value="all">Tüm Tipler</option>
+            <option value="incoming_call">📞 Gelen Arama</option>
+            <option value="outgoing_call">📱 Giden Arama</option>
+            <option value="note">📝 Not</option>
+            <option value="meeting">📅 Toplantı</option>
+          </select>
+
+          <input type="date" id="activityStartDate" class="filter-input filter-date" placeholder="Başlangıç tarihi">
+
+          <input type="date" id="activityEndDate" class="filter-input filter-date" placeholder="Bitiş tarihi">
+
+          <select id="activitySortOrder" class="filter-select">
+            <option value="desc">En Yeni Önce</option>
+            <option value="asc">En Eski Önce</option>
+          </select>
+
+          <button class="btn-clear-filters" id="btnClearFilters" title="Filtreleri Temizle">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+            Temizle
+          </button>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div class="activities-loading" id="activitiesLoading" style="display: none;">
+        <div class="spinner"></div>
+        <p>Aktiviteler yükleniyor...</p>
+      </div>
+
+      <!-- Empty State -->
+      <div class="activities-empty" id="activitiesEmpty" style="display: none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <h3 id="emptyStateTitle">Henüz aktivite yok</h3>
+        <p id="emptyStateDescription">Bu organizasyon için henüz aktivite kaydı bulunmuyor</p>
+        <button class="btn-new-activity" id="emptyStateButton"
+          onclick="document.getElementById('btnNewActivity').click()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          İlk Aktiviteyi Ekle
+        </button>
+      </div>
+
+      <!-- Activities Table -->
+      <div class="activities-table-wrapper" id="activitiesTableWrapper" style="display: none;">
+        <table class="activities-table">
+          <thead>
+            <tr>
+              <th>Tarih</th>
+              <th>Tip</th>
+              <th>Kişi</th>
+              <th>Telefon</th>
+              <th>Not</th>
+              <th>Oluşturan</th>
+              <th width="100">İşlemler</th>
+            </tr>
+          </thead>
+          <tbody id="activitiesTableBody">
+            <!-- Activities will be loaded here -->
+          </tbody>
+        </table>
+        <!-- Sonsuz kaydırma yükleme barı -->
+        <div id="activitiesLoadingBar"
+          style="display:none; justify-content:center; align-items:center; gap:10px; padding:16px; color:#666; font-size:14px;">
+          <div class="loading-spinner" style="width:18px; height:18px; border-width:2px;"></div>
+          <span>Daha fazla yükleniyor...</span>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Activity Drawer Modal -->
+  <div class="modal-overlay activity-drawer" id="activityDrawer">
+    <div class="sheet-modal">
+      <div class="sheet-header">
+        <h2 id="activityDrawerTitle">Yeni Aktivite</h2>
+        <button class="close-sheet" id="closeActivityDrawer">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <form id="activityForm">
+          <div class="form-section">
+            <h3>Aktivite Bilgileri</h3>
+
+            <div class="form-group">
+              <label for="activityType">Tip *</label>
+              <select id="activityType" class="form-input form-select" required>
+                <option value="">Tip Seçin</option>
+                <option value="incoming_call">📞 Gelen Arama</option>
+                <option value="outgoing_call">📱 Giden Arama</option>
+                <option value="note">📝 Not</option>
+                <option value="meeting">📅 Toplantı</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="activityDate">Tarih/Saat *</label>
+              <input type="datetime-local" id="activityDate" class="form-input" required>
+            </div>
+
+            <div class="form-group">
+              <label for="activityContactPerson">Kişi *</label>
+              <input type="text" id="activityContactPerson" class="form-input" required placeholder="Ad Soyad">
+            </div>
+
+            <div class="form-group">
+              <label for="activityContactPhone">Telefon</label>
+              <input type="tel" id="activityContactPhone" class="form-input" placeholder="+90 555 123 4567">
+            </div>
+
+            <div class="form-group">
+              <label for="activityContent">Not *</label>
+              <textarea id="activityContent" class="form-input" required placeholder="Aktivite detayları..."
+                rows="6"></textarea>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="sheet-footer">
+        <button class="btn btn-secondary" id="cancelActivityBtn">İptal</button>
+        <button class="btn btn-primary" id="saveActivityBtn">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Silme Onay Modalı -->
+  <div class="confirm-modal" id="confirmModal">
+    <div class="confirm-content">
+      <h3>Organizasyonu Sil</h3>
+      <p>Bu organizasyonu silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.</p>
+      <div class="confirm-buttons">
+        <button class="btn-cancel" id="cancelDelete">İptal</button>
+        <button class="btn-delete" id="confirmDelete">Sil</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Message Detail Modal -->
+  <!-- Mesaj detay modal -->
+  <div class="message-detail-modal" id="messageDetailModal">
+    <div class="message-detail-content">
+      <div class="message-detail-header">
+        <h3 id="modalSubject">Konu</h3>
+        <button id="btnCloseModalX"
+          style="background:rgba(255,255,255,0.2);border:none;cursor:pointer;padding:5px;border-radius:6px;color:white;flex-shrink:0;"
+          onmouseover="this.style.background='rgba(255,255,255,0.35)'"
+          onmouseout="this.style.background='rgba(255,255,255,0.2)'">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="message-detail-meta">
+        <div><strong>Gönderen</strong> <span id="modalFrom"></span></div>
+        <div><strong>Alıcı</strong> <span id="modalTo"></span></div>
+        <div><strong>Tarih</strong> <span id="modalDate"></span></div>
+      </div>
+      <div class="message-detail-body" id="modalBody"></div>
+      <div class="message-detail-footer">
+        <button class="btn-close-modal" id="btnCloseModal">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reply modal — büyük iframe -->
+  <div id="sendMailModal"
+    style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:3000; justify-content:center; align-items:center;">
+    <div
+      style="background:white; border-radius:16px; width:95%; max-width:1300px; height:95vh; display:flex; flex-direction:column; box-shadow:0 20px 60px rgba(0,0,0,0.3); overflow:hidden;">
+      <div
+        style="padding:16px 28px; background:#FFF2EA; border-bottom:2px solid #E0E0E0; display:flex; align-items:center; justify-content:space-between; flex-shrink:0;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF6200" stroke-width="2">
+            <polyline points="9 17 4 12 9 7" />
+            <path d="M20 18v-2a4 4 0 0 0-4-4H4" />
+          </svg>
+          <h2 id="sendMailSubject" style="margin:0; font-size:18px; color:#333; font-weight:700;"></h2>
+        </div>
+        <button id="btnCloseSendMail"
+          style="background:none; border:none; cursor:pointer; padding:6px; color:#999; border-radius:8px; transition:all 0.2s;"
+          onmouseover="this.style.background='#F0F0F0'" onmouseout="this.style.background='none'">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <iframe id="sendMailFrame" style="flex:1; width:100%; border:none; min-height:0;"></iframe>
+      <div
+        style="padding:14px 28px; background:#FAFAFA; border-top:1px solid #E0E0E0; display:flex; justify-content:flex-end; gap:10px; flex-shrink:0;">
+        <button id="btnCloseSendMail2"
+          style="padding:10px 20px; background:white; color:#666; border:1.5px solid #E0E0E0; border-radius:8px; font-weight:600; font-size:14px; cursor:pointer; transition:all 0.2s;"
+          onmouseover="this.style.borderColor='#999'" onmouseout="this.style.borderColor='#E0E0E0'">Kapat</button>
+        <button id="btnSendEmail"
+          style="padding:10px 24px; background:linear-gradient(135deg,#FF6200 0%,#F81373 100%); color:white; border:none; border-radius:8px; font-weight:600; font-size:14px; cursor:pointer; display:inline-flex; align-items:center; gap:8px; transition:opacity 0.2s;"
+          onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="22" y1="2" x2="11" y2="13" />
+            <polygon points="22 2 15 22 11 13 2 9 22 2" />
+          </svg>
+          Gönder
+        </button>
+      </div>
+    </div>
+  </div>
+
+    </div>
+  </div>
+
+  <!-- AI Chat Sidebar -->
+    <style>
+        #aiAnalysisModal { 
+            display: none; 
+            opacity: 0; 
+            transition: opacity 0.3s ease; 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.5); z-index: 999999;
+            justify-content: flex-end; align-items: stretch;
+        }
+        #aiAnalysisModal.active { display: flex !important; opacity: 1; }
+        
+        @keyframes slideInRightSidebar {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+        
+        @keyframes slideOutRightSidebar {
+            from { transform: translateX(0); }
+            to { transform: translateX(100%); }
+        }
+
+        #aiAnalysisModalContent { 
+            transform: translateX(100%); 
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), width 0.3s ease; 
+            animation: slideInRightSidebar 0.3s ease forwards;
+        }
+        
+        #aiAnalysisModal.active #aiAnalysisModalContent { transform: translateX(0); }
+        
+        .ai-modal-closing #aiAnalysisModalContent {
+            animation: slideOutRightSidebar 0.3s ease forwards !important;
+        }
+
+        .ai-sidebar-full { width: 95vw !important; max-width: 95vw !important; }
+        .ai-quick-reply:hover { background: #e2e8f0 !important; color: #0f172a !important; border-color: #94a3b8 !important; }
+    </style>
+    <div id="aiAnalysisModal">
+        <div id="aiAnalysisModalContent" style="width: 400px; max-width: 90vw; height: 100vh; min-height: 100vh; margin: 0; display: flex; flex-direction: column; padding: 0; overflow: hidden; border-radius: 0; box-shadow: -5px 0 25px rgba(0,0,0,0.15); position: absolute; right: 0; background: white;">
+          <!-- Header -->
+          <div style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;">
+              <h2 style="margin: 0; color: white; display: flex; align-items: center; gap: 10px; font-size: 16px;">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2">
+                      <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
+                      <circle cx="12" cy="12" r="4"></circle>
+                  </svg>
+                  AI Müşteri Asistanı
+              </h2>
+              <div style="display: flex; gap: 8px; align-items: center;">
+                  <button id="toggleAiFullscreen" title="Genişlet/Daralt" style="color: white; font-size: 18px; background: none; border: none; cursor: pointer; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; opacity: 0.8; transition: opacity 0.2s;">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
+                  </button>
+                  <button class="close-modal" id="closeAiModal" title="Kapat" style="color: white; font-size: 24px; background: none; border: none; cursor: pointer; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;">&times;</button>
+              </div>
+          </div>
+
+          <!-- Context Details (Top part of sidebar) -->
+          <div style="background: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 15px; flex-shrink: 0; font-size: 12px; color: #475569; display: flex; flex-direction: column; gap: 8px; max-height: 25vh; overflow-y: auto;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <strong id="aiLeadCompanyName" style="color: #0f172a; font-size: 14px;">Firma Adı</strong>
+                  <span id="aiLeadStatus" style="padding: 2px 8px; border-radius: 12px; font-weight: 600; font-size: 10px;"></span>
+              </div>
+              <div style="display: flex; gap: 15px; margin-top: 4px; flex-wrap: wrap;">
+                  <div style="display: flex; align-items: center; gap: 5px;" title="Yetkili"><span style="color:#94a3b8">👤</span> <span id="aiLeadManager"></span></div>
+                  <div style="display: flex; align-items: center; gap: 5px;" title="Telefon"><span style="color:#94a3b8">📞</span> <span id="aiLeadPhone"></span></div>
+                  <div style="display: flex; align-items: center; gap: 5px;" title="Konum"><span style="color:#94a3b8">📍</span> <span id="aiLeadLocation"></span></div>
+                  <div style="display: flex; align-items: center; gap: 5px;" title="Temsilci"><span style="color:#94a3b8">📌</span> <span id="aiLeadSource"></span></div>
+              </div>
+              <div id="aiLeadDescriptionBox" style="display: none; background: #fff; border: 1px solid #e2e8f0; padding: 8px 12px; border-radius: 6px; margin-top: 5px; color: #475569; font-style: italic;">
+                  <span id="aiLeadDescription"></span>
+              </div>
+              <div id="aiLeadRejectionBox" style="display: none;"></div>
+              <details style="cursor: pointer; margin-top: 5px;">
+                  <summary style="font-weight: 600; color: #6366f1; outline: none; user-select: none;">Aktivite Geçmişi (Loglar)</summary>
+                  <div id="aiLeadLogsList" style="margin-top: 10px; padding-left: 5px; display: flex; flex-direction: column; gap: 8px;">
+                  </div>
+              </details>
+          </div>
+
+          <!-- Messages Area -->
+          <div id="aiChatMessages" style="flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; background: white;">
+              <div style="display: flex; gap: 10px; max-width: 90%;">
+                  <div style="width: 28px; height: 28px; border-radius: 50%; background: #f3e8ff; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                      <span style="font-size: 14px;">🤖</span>
+                  </div>
+                  <div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 10px 14px; border-radius: 0 12px 12px 12px; font-size: 13px; color: #334155; line-height: 1.5;">
+                      AI Müşteri Asistanı Yükleniyor...
+                  </div>
+              </div>
+          </div>
+
+          <!-- Dynamic Suggestions -->
+          <div id="aiDynamicSuggestions" style="display: none; padding: 0 15px 15px 15px; background: white; flex-direction: column; align-items: flex-end; gap: 8px; flex-shrink: 0;"></div>
+
+          <!-- Input Area -->
+          <div style="padding: 15px; border-top: 1px solid #e2e8f0; background: #fafafa; flex-shrink: 0;">
+              <form id="aiChatForm" style="display: flex; gap: 10px;" onsubmit="event.preventDefault(); window.sendAIMessage();">
+                  <input type="text" id="aiChatInput" placeholder="Mesajınızı yazın..." style="flex: 1; padding: 12px 15px; border: 1px solid #cbd5e1; border-radius: 20px; font-size: 13px; outline: none; transition: border-color 0.2s;">
+                  <button type="submit" id="aiChatSendBtn" style="width: 42px; height: 42px; border-radius: 50%; background: #6366f1; color: white; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s; flex-shrink: 0;">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                  </button>
+              </form>
+          </div>
+      </div>
+  </div>
+
+  <script type="module">
+    import { logout } from '../js/auth.js';
+    import { initDashboard } from '../dashboard/dashboard.js';
+    import { auth } from '../js/firebase-config.js';
+    import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
+    import { getOrganizationById, updateOrganization, deleteOrganization } from './organization-detail.js';
+    import { exportPrompt } from '../js/prompt-generator.js';
+    import { getRepresentatives } from '../users/userService.js';
+    import { getCities, getDistrictsByCityId } from '../js/cities.js';
+    import { getGmailConnection, startGmailAuth, disconnectGmail, getCurrentUserGmailId, initSidebarGmail } from '../js/gmail-auth.js';
+    import { initNotifications, setupNotificationModal } from '../js/notifications.js';
+    import '../dashboard/ai-dashboard.js';
+    import { getOrganizationMessages, groupMessagesBySubject } from '../mail/gmail.js';
+    import {
+      initActivityDrawer,
+      openActivityDrawer,
+      listenToActivities,
+      renderActivitiesTable,
+      setActivitiesData,
+      filterActivities
+    } from './activities.js';
+
+    initDashboard();
+
+    // Initialize Modal Logic early
+    try {
+      if (typeof setupNotificationModal === 'function') {
+        setupNotificationModal();
+      }
+    } catch (e) { console.error('Error initializing notification modal:', e); }
+
+    // Global handler for 'Add to Notifications' from Activities
+    // Defined early to ensure availability
+    window.openNotificationFromActivity = (activityId) => {
+      console.log('openNotificationFromActivity called with:', activityId);
+
+      // Safety check for allActivitiesData
+      if (typeof allActivitiesData === 'undefined') {
+        console.error('Activities data not loaded yet or script error prevented initialization');
+        alert('Aktivite verileri henüz yüklenmedi. Lütfen sayfayı yenileyin.');
+        return;
+      }
+
+      const activity = allActivitiesData.find(a => a.id === activityId);
+      if (activity && window.openNotificationModal) {
+        const orgName = (currentOrganization ? currentOrganization.companyName : '') + (activity.contactPerson ? ' - ' + activity.contactPerson : '');
+        console.log('Opening notification modal with organizationName:', orgName);
+        const data = {
+          title: 'Genel Hatırlatıcı',
+          type: 'note',
+          priority: 'medium',
+          description: activity.content || '',
+          organizationName: orgName
+        };
+        window.openNotificationModal(data);
+      } else {
+        console.error('Activity or modal function not found', { activityId, activity, modalOpen: !!window.openNotificationModal });
+        if (!window.openNotificationModal) console.error('setupNotificationModal might not have run!');
+      }
+    };
+
+    // Populate Users (Representatives) Dropdown
+    async function populateRepresentatives(selectedId) {
+      const repSelect = document.getElementById('representationName');
+      if (!repSelect) return;
+
+      try {
+        // Clear existing options except first
+        while (repSelect.options.length > 1) {
+          repSelect.remove(1);
+        }
+
+        // Fetch only representatives (users with isRepresentative = true)
+        const representatives = await getRepresentatives();
+
+        representatives.forEach((rep) => {
+          const fullName = rep.displayName || `${rep.firstName} ${rep.lastName}`;
+          const option = document.createElement('option');
+          option.value = rep.id; // Use ID as value
+          option.textContent = fullName;
+
+          if (selectedId && selectedId === rep.id) {
+            option.selected = true;
+          }
+          repSelect.appendChild(option);
+        });
+      } catch (error) {
+        console.error('Temsilciler yüklenirken hata:', error);
+      }
+    }
+
+    // Load representatives when page loads
+    populateRepresentatives();
+
+    // Load cities into dropdown
+    async function loadCitiesDropdown() {
+      try {
+        const cities = await getCities();
+        const citySelect = document.getElementById('city');
+
+        // Store current value before clearing
+        const currentValue = citySelect.value;
+
+        // Clear existing options except the first one
+        citySelect.innerHTML = '<option value="">İl Seçin</option>';
+
+        // Add cities as options
+        cities.forEach(city => {
+          const option = document.createElement('option');
+          option.value = city.sehir_id;
+          option.textContent = city.sehir_adi;
+          option.dataset.cityName = city.sehir_adi;
+          citySelect.appendChild(option);
+        });
+
+        // Restore previous value if it exists
+        if (currentValue) {
+          citySelect.value = currentValue;
+        }
+
+        if (window.cityTomSelect) {
+          window.cityTomSelect.destroy();
+        }
+        window.cityTomSelect = new TomSelect('#city', {
+          create: false,
+          sortField: { field: "text", direction: "asc" }
+        });
+      } catch (error) {
+        console.error('Şehirler yüklenirken hata:', error);
+      }
+    }
+
+    // Load districts based on selected city
+    async function loadDistrictsDropdown(cityId) {
+      try {
+        const districtSelect = document.getElementById('district');
+
+        if (!cityId) {
+          if (window.districtTomSelect) {
+            window.districtTomSelect.destroy();
+            window.districtTomSelect = null;
+          }
+          districtSelect.innerHTML = '<option value="">Lütfen önce il seçin</option>';
+          districtSelect.disabled = true;
+          return;
+        }
+
+        // Enable district select
+        districtSelect.disabled = false;
+
+        // Store current value before clearing
+        const currentValue = districtSelect.value;
+
+        districtSelect.innerHTML = '<option value="">İlçe Seçin</option>';
+
+        const districts = await getDistrictsByCityId(cityId);
+
+        // Add districts as options
+        districts.forEach(district => {
+          const option = document.createElement('option');
+          option.value = district.ilce_id;
+          option.textContent = district.ilce_adi;
+          option.dataset.districtName = district.ilce_adi;
+          districtSelect.appendChild(option);
+        });
+
+        // Restore previous value if it exists
+        if (currentValue) {
+          districtSelect.value = currentValue;
+        }
+
+        if (window.districtTomSelect) {
+          window.districtTomSelect.destroy();
+        }
+        window.districtTomSelect = new TomSelect('#district', {
+          create: false,
+          sortField: { field: "text", direction: "asc" }
+        });
+      } catch (error) {
+        console.error('İlçeler yüklenirken hata:', error);
+      }
+    }
+
+    // City change event listener
+    document.getElementById('city').addEventListener('change', (e) => {
+      const cityId = e.target.value;
+      if (window.districtTomSelect) {
+        window.districtTomSelect.setValue('', true);
+      } else {
+        document.getElementById('district').value = '';
+      }
+      loadDistrictsDropdown(cityId);
+    });
+
+    // Load cities when page loads
+    loadCitiesDropdown();
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.href = '/';
+        return;
+      }
+
+      // Update sidebar user info
+      const userNameEl = document.getElementById('sidebarUserName');
+      const userAvatarEl = document.getElementById('sidebarUserAvatar');
+
+      if (userNameEl) userNameEl.textContent = user.displayName || 'Kullanıcı';
+
+      const initial = (user.displayName || user.email).charAt(0).toUpperCase();
+      if (userAvatarEl) userAvatarEl.textContent = initial;
+
+      // Initialize notifications
+      initNotifications(user);
+
+      // Initialize Gmail functionality
+      currentUser = user;
+      // Set per-user Gmail connection ID
+      currentUserGmailId = user.uid;
+      // Check Gmail connection status immediately
+      if (typeof updateGmailUI === 'function') {
+        setTimeout(updateGmailUI, 500); // Small delay to ensure everything is loaded
+      }
+    });
+
+    const logoutBtn = document.getElementById('sidebarLogoutBtn');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', () => {
+        logout();
+      });
+    }
+
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebar = document.getElementById('sidebar');
+    const mainContent = document.getElementById('mainContent');
+
+    menuToggle.addEventListener('click', () => {
+      sidebar.classList.toggle('collapsed');
+      mainContent.classList.toggle('expanded');
+    });
+
+    // Tab Switching
+    const tabs = document.querySelectorAll('.tab');
+    const tabContents = document.querySelectorAll('.tab-content');
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const targetTab = tab.getAttribute('data-tab');
+
+        // Remove active class from all tabs and contents
+        tabs.forEach(t => t.classList.remove('active'));
+        tabContents.forEach(c => c.classList.remove('active'));
+
+        // Add active class to clicked tab
+        tab.classList.add('active');
+
+        // Show target content
+        const targetContent = document.getElementById(targetTab + 'Tab');
+        if (targetContent) {
+          targetContent.classList.add('active');
+        }
+
+        // Auto-refresh messages if Messages tab is clicked
+        if (targetTab === 'messages') {
+          // Check Gmail connection status
+          updateGmailUI();
+
+          const connection = getGmailConnection(currentUserGmailId);
+          // Only try to load if connected and we have organization email
+          if (connection && connection.accessToken && currentOrganization && currentOrganization.email) {
+            loadMessages();
+          }
+        }
+
+        // Load activities when switching to activities tab
+        if (targetTab === 'activities') {
+          loadActivitiesForCurrentOrganization();
+        }
+      });
+    });
+
+
+    // URL'den ID al
+    const urlParams = new URLSearchParams(window.location.search);
+    const organizationId = urlParams.get('id');
+
+    if (!organizationId) {
+      alert('Geçersiz organizasyon ID');
+      window.location.href = '/dashboard/';
+    }
+
+    let currentOrganization = null;
+    let currentUserGmailId = null; // Set after auth, per-user Gmail ID
+    let currentUser = null;
+
+    // Organizasyon bilgilerini yükle
+    async function loadOrganization() {
+      const loadingOverlay = document.getElementById('loadingOverlayDetail');
+      const detailForm = document.getElementById('detailForm');
+
+      try {
+        console.log('Organizasyon yükleniyor:', organizationId);
+
+        // Show loading spinner and hide form
+        loadingOverlay.classList.add('active');
+        detailForm.classList.add('hidden');
+
+        currentOrganization = await getOrganizationById(organizationId);
+        window.currentOrganization = currentOrganization;
+
+        document.getElementById('organizationName').textContent = currentOrganization.companyName;
+        document.getElementById('companyName').value = currentOrganization.companyName || '';
+        const storedRepName = currentOrganization.representativeName || '';
+        const storedRepParts = storedRepName.trim().split(/\s+/);
+        document.getElementById('representativeFirstName').value = storedRepParts[0] || '';
+        document.getElementById('representativeLastName').value = storedRepParts.slice(1).join(' ') || '';
+        document.getElementById('email').value = currentOrganization.email || '';
+        document.getElementById('phone').value = currentOrganization.phone || '';
+
+        // Populate representatives dropdown and select current one
+        await populateRepresentatives(currentOrganization.representativeId || null);
+
+        document.getElementById('status').value = currentOrganization.status || 'passive';
+        document.getElementById('website').value = currentOrganization.website || '';
+        document.getElementById('instagram').value = currentOrganization.instagram || '';
+        document.getElementById('facebook').value = currentOrganization.facebook || '';
+        document.getElementById('twitter').value = currentOrganization.twitter || '';
+        document.getElementById('aboutFirm').value = currentOrganization.aboutFirm || '';
+
+        // Load city and district
+        if (currentOrganization.cityId) {
+          if (window.cityTomSelect) window.cityTomSelect.setValue(currentOrganization.cityId, true);
+          else document.getElementById('city').value = currentOrganization.cityId;
+
+          // Load districts for the selected city
+          if (currentOrganization.districtId) {
+            await loadDistrictsDropdown(currentOrganization.cityId);
+            if (window.districtTomSelect) window.districtTomSelect.setValue(currentOrganization.districtId, true);
+            else document.getElementById('district').value = currentOrganization.districtId;
+          }
+        }
+
+        console.log('Organizasyon başarıyla yüklendi');
+      } catch (error) {
+        console.error('Organizasyon yükleme hatası:', error);
+        alert('Organizasyon yüklenemedi: ' + error.message);
+        window.location.href = '/dashboard/';
+      } finally {
+        // Hide loading spinner and show form
+        loadingOverlay.classList.remove('active');
+        detailForm.classList.remove('hidden');
+
+        // Update Gmail UI after organization is loaded
+        setTimeout(() => {
+          if (typeof updateGmailUI === 'function') {
+            updateGmailUI();
+
+            // Auto-load messages if Gmail is connected and on messages tab
+            const connection = getGmailConnection(currentUserGmailId);
+            if (connection && currentOrganization && document.getElementById('messagesTab').classList.contains('active')) {
+              loadMessages();
+            }
+          }
+        }, 100);
+      }
+    }
+
+    loadOrganization();
+
+    // Form güncelleme
+    const detailForm = document.getElementById('detailForm');
+    const formMessage = document.getElementById('formMessage');
+
+    function showMessage(message, type) {
+      const className = type === 'success' ? 'success-message' : 'error-message-modal';
+      formMessage.innerHTML = `<div class="${className}">${message}</div>`;
+
+      if (type === 'success') {
+        setTimeout(() => {
+          formMessage.innerHTML = '';
+        }, 3000);
+      }
+    }
+
+    detailForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const updateBtn = document.getElementById('updateBtn');
+      const originalText = updateBtn.textContent;
+
+      updateBtn.disabled = true;
+      updateBtn.textContent = 'Güncelleniyor...';
+      formMessage.innerHTML = '';
+
+      try {
+        const citySelect = document.getElementById('city');
+        const districtSelect = document.getElementById('district');
+        const cityOption = citySelect.options[citySelect.selectedIndex];
+        const districtOption = districtSelect.options[districtSelect.selectedIndex];
+
+        const repFirstName = document.getElementById('representativeFirstName').value.trim();
+        const repLastName = document.getElementById('representativeLastName').value.trim();
+        const combinedRepName = repLastName ? `${repFirstName} ${repLastName}` : repFirstName;
+
+        const organizationData = {
+          companyName: document.getElementById('companyName').value.trim(),
+          representativeName: combinedRepName,
+          email: document.getElementById('email').value.trim(),
+          phone: document.getElementById('phone').value.trim(),
+          representativeId: document.getElementById('representationName').value.trim(),
+          status: document.getElementById('status').value,
+          aboutFirm: document.getElementById('aboutFirm').value.trim(),
+          website: document.getElementById('website').value.trim(),
+          instagram: document.getElementById('instagram').value.trim().replace(/^@/, ''),
+          facebook: document.getElementById('facebook').value.trim().replace(/^@/, ''),
+          twitter: document.getElementById('twitter').value.trim().replace(/^@/, ''),
+          cityId: citySelect.value,
+          cityName: cityOption.dataset.cityName || '',
+          districtId: districtSelect.value,
+          districtName: districtOption.dataset.districtName || ''
+        };
+
+        if (!organizationData.companyName || !organizationData.representativeName ||
+          !organizationData.email || !organizationData.phone ||
+          !organizationData.cityId || !organizationData.districtId) {
+          throw new Error('Lütfen tüm gerekli alanları doldurun');
+        }
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(organizationData.email)) {
+          throw new Error('Geçerli bir e-posta adresi girin');
+        }
+
+        await updateOrganization(organizationId, organizationData);
+
+        // Success Toast
+        import('../js/ui-utils.js').then(({ showToast }) => {
+          showToast('Organizasyon başarıyla güncellendi!', 'success');
+        });
+
+        document.getElementById('organizationName').textContent = organizationData.companyName;
+        console.log('Organizasyon başarıyla güncellendi');
+
+      } catch (error) {
+        console.error('Organizasyon güncelleme hatası:', error);
+        // Error Toast
+        import('../js/ui-utils.js').then(({ showToast }) => {
+          showToast(error.message || 'Bir hata oluştu. Lütfen tekrar deneyin.', 'error');
+        });
+      } finally {
+        updateBtn.disabled = false;
+        updateBtn.textContent = originalText; // Use variable, not string 'Güncelle' to agree with original
+      }
+    });
+
+    // Silme işlemi
+    const confirmModal = document.getElementById('confirmModal');
+    const deleteBtn = document.getElementById('deleteBtn');
+    const cancelDelete = document.getElementById('cancelDelete');
+    const confirmDelete = document.getElementById('confirmDelete');
+
+    deleteBtn.addEventListener('click', () => {
+      confirmModal.classList.add('active');
+    });
+
+    cancelDelete.addEventListener('click', () => {
+      confirmModal.classList.remove('active');
+    });
+
+    confirmModal.addEventListener('click', (e) => {
+      if (e.target === confirmModal) {
+        confirmModal.classList.remove('active');
+      }
+    });
+
+    confirmDelete.addEventListener('click', async () => {
+      confirmDelete.disabled = true;
+      confirmDelete.textContent = 'Siliniyor...';
+
+      try {
+        await deleteOrganization(organizationId);
+        console.log('Organizasyon başarıyla silindi');
+        alert('Organizasyon başarıyla silindi');
+        window.location.href = '/dashboard/';
+      } catch (error) {
+        console.error('Organizasyon silme hatası:', error);
+        alert('Silme işlemi başarısız: ' + error.message);
+        confirmDelete.disabled = false;
+        confirmDelete.textContent = 'Sil';
+        confirmModal.classList.remove('active');
+      }
+    });
+
+
+
+    // Gmail UI Elements
+    const gmailConnectBox = document.getElementById('gmailConnectBox');
+    const gmailConnectedBox = document.getElementById('gmailConnectedBox');
+    const messagesSection = document.getElementById('messagesSection');
+    const btnGmailConnect = document.getElementById('btnGmailConnect');
+    const btnGmailDisconnect = document.getElementById('btnGmailDisconnect');
+    const gmailEmail = document.getElementById('gmailEmail');
+    const btnRefreshMessages = document.getElementById('btnRefreshMessages');
+    const messagesLoading = document.getElementById('messagesLoading');
+    const messagesList = document.getElementById('messagesList');
+    const messagesEmpty = document.getElementById('messagesEmpty');
+
+    // Check Gmail connection status
+    function updateGmailUI() {
+      // Check global system connection
+      const connection = getGmailConnection(currentUserGmailId);
+
+      if (connection) {
+        if (gmailConnectBox) gmailConnectBox.style.display = 'none';
+        if (gmailConnectedBox) gmailConnectedBox.style.display = 'block';
+        if (messagesSection) messagesSection.style.display = 'block';
+
+        if (gmailEmail) {
+          if (connection.email) {
+            gmailEmail.textContent = connection.email;
+          } else {
+            gmailEmail.textContent = 'Bağlı';
+          }
+        }
+
+        console.log('Gmail connected:', connection.email);
+      } else {
+        // Not connected - show connect box
+        if (gmailConnectBox) gmailConnectBox.style.display = 'block';
+        if (gmailConnectedBox) gmailConnectedBox.style.display = 'none';
+        if (messagesSection) messagesSection.style.display = 'none';
+
+        console.log('Gmail not connected');
+      }
+    }
+
+    // Fetch and display messages
+    async function loadMessages() {
+      // Check for valid Gmail connection first to prevent errors
+      const connection = getGmailConnection(currentUserGmailId);
+      if (!connection || !connection.accessToken) {
+        // Not connected, just ensure UI shows connect box and stop
+        console.log('No valid Gmail connection found, aborting loadMessages');
+        updateGmailUI();
+        return;
+      }
+
+      if (!currentOrganization || !currentOrganization.email) {
+        console.warn('No organization email available');
+        messagesEmpty.style.display = 'block';
+        messagesList.innerHTML = '';
+        return;
+      }
+
+      try {
+        btnRefreshMessages.disabled = true;
+        btnRefreshMessages.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation:spin 1s linear infinite"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Yükleniyor...';
+
+        messagesLoading.style.display = 'block';
+        messagesEmpty.style.display = 'none';
+        messagesList.innerHTML = '';
+
+        console.log('Fetching messages for:', currentOrganization.email);
+
+        // Fetch messages related to this organization
+        const messages = await getOrganizationMessages(currentUserGmailId, currentOrganization.email);
+
+        messagesLoading.style.display = 'none';
+
+        if (messages.length === 0) {
+          messagesEmpty.style.display = 'block';
+          return;
+        }
+
+        // Group messages by subject
+        const threads = groupMessagesBySubject(messages);
+
+        console.log(`Displaying ${threads.length} threads with ${messages.length} total messages`);
+
+        // Render threads
+        renderThreads(threads);
+
+      } catch (error) {
+        console.error('Error loading messages:', error);
+        messagesLoading.style.display = 'none';
+        messagesEmpty.style.display = 'block';
+        messagesList.innerHTML = `
+          <div style="text-align: center; padding: 40px; color: #C33; background: #FEE; border-radius: 12px;">
+            <p style="margin: 0; font-weight: 600;">Mesajlar yüklenirken hata oluştu</p>
+            <p style="margin: 8px 0 0 0; font-size: 14px;">${error.message}</p>
+          </div>
+        `;
+      } finally {
+        btnRefreshMessages.disabled = false;
+        btnRefreshMessages.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Yenile';
+      }
+    }
+
+    // Render message threads
+    let allMessages = []; // Store all messages for selection
+    let selectedMessages = new Set(); // Track selected message IDs
+
+    // Check if an email is from admin (fixed admin email)
+    function isAdminEmail(fromEmail) {
+      if (!fromEmail) return false;
+      const normalizedFrom = fromEmail.toLowerCase();
+      // Fixed admin email - always show "National CRM" for this email
+      return normalizedFrom === 'info@nationalcrm.com';
+    }
+
+    function renderThreads(threads) {
+      // Flatten all messages for selection tracking
+      allMessages = [];
+      threads.forEach(thread => {
+        thread.messages.forEach(msg => {
+          allMessages.push({ ...msg, threadSubject: thread.subject });
+        });
+      });
+
+      // Mesajları tarih sırasına göre sırala (eskiden yeniye)
+      threads.forEach(thread => {
+        thread.messages.sort((a, b) => {
+          const da = a.date ? new Date(a.date) : new Date(0);
+          const db = b.date ? new Date(b.date) : new Date(0);
+          return da - db;
+        });
+      });
+
+      messagesList.innerHTML = threads.map((thread, threadIndex) => `
+        <div class="message-thread">
+          <div class="thread-header" onclick="toggleThread(${threadIndex})">
+            <div class="thread-header-with-checkbox">
+              <input type="checkbox" class="thread-checkbox" data-thread-index="${threadIndex}"
+                     onchange="toggleThreadSelection(${threadIndex})"
+                     onclick="event.stopPropagation()">
+              <div class="thread-info">
+                <h4 class="thread-subject">${escapeHtml(thread.subject)}</h4>
+                <div class="thread-meta">
+                  <span>${isAdminEmail(thread.latestFrom.email) ? 'National CRM' : escapeHtml(thread.latestFrom.display || thread.latestFrom.email || '')}</span>
+                  <span>${formatDate(thread.latestDate)}</span>
+                </div>
+              </div>
+              <div style="display:flex; align-items:center; flex-shrink:0; gap:4px;">
+                <span class="thread-count">${thread.messageCount}</span>
+                <button class="btn-send-message" onclick="openSendMailModal('${thread.threadId}', '${escapeHtml(thread.subject)}'); event.stopPropagation();">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
+                  Yanıtla
+                </button>
+                <svg class="thread-toggle" id="toggle-${threadIndex}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="6 9 12 15 18 9"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div class="thread-messages" id="thread-${threadIndex}">
+            ${thread.messages.map((msg) => {
+        const globalMsgIndex = allMessages.findIndex(m => m.id === msg.id);
+        const isMine = currentUser && currentUser.email && msg.from?.email &&
+          msg.from.email.toLowerCase() === currentUser.email.toLowerCase();
+        const displayName = isAdminEmail(msg.from?.email) ? 'National CRM' : escapeHtml(msg.from?.display || msg.from?.email || '');
+        return `
+              <div class="message-item${isMine ? ' mine' : ''}"
+                   onclick="showMessageDetail(${globalMsgIndex})">
+                <div class="message-item-with-checkbox">
+                  <input type="checkbox" class="message-checkbox" data-message-id="${msg.id}"
+                         data-thread-index="${threadIndex}"
+                         onchange="toggleMessageSelection('${msg.id}', ${threadIndex})"
+                         onclick="event.stopPropagation()">
+                  <div class="message-content">
+                    <div class="message-header">
+                      <span class="message-from">${displayName}</span>
+                      <span class="message-date">${msg.dateString}</span>
+                    </div>
+                    <p class="message-snippet">${escapeHtml(msg.snippet)}</p>
+                  </div>
+                </div>
+              </div>`;
+      }).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      // Seçim kontrolü göster
+      if (allMessages.length > 0) {
+        document.getElementById('selectionControls').style.display = 'flex';
+      }
+
+      updateSelectionCount();
+    }
+
+    // Toggle thread selection
+    window.toggleThreadSelection = function (threadIndex) {
+      const threadCheckbox = document.querySelector(`input.thread-checkbox[data-thread-index="${threadIndex}"]`);
+      const messageCheckboxes = document.querySelectorAll(`input.message-checkbox[data-thread-index="${threadIndex}"]`);
+
+      const isChecked = threadCheckbox.checked;
+
+      messageCheckboxes.forEach(checkbox => {
+        checkbox.checked = isChecked;
+        const messageId = checkbox.getAttribute('data-message-id');
+        if (isChecked) {
+          selectedMessages.add(messageId);
+        } else {
+          selectedMessages.delete(messageId);
+        }
+      });
+
+      updateSelectionCount();
+    };
+
+    // Toggle individual message selection
+    window.toggleMessageSelection = function (messageId, threadIndex) {
+      const messageCheckbox = document.querySelector(`input.message-checkbox[data-message-id="${messageId}"]`);
+
+      if (messageCheckbox.checked) {
+        selectedMessages.add(messageId);
+      } else {
+        selectedMessages.delete(messageId);
+      }
+
+      // Update thread checkbox state
+      updateThreadCheckboxState(threadIndex);
+      updateSelectionCount();
+    };
+
+    // Update thread checkbox based on its messages
+    function updateThreadCheckboxState(threadIndex) {
+      const threadCheckbox = document.querySelector(`input.thread-checkbox[data-thread-index="${threadIndex}"]`);
+      const messageCheckboxes = document.querySelectorAll(`input.message-checkbox[data-thread-index="${threadIndex}"]`);
+
+      const allChecked = Array.from(messageCheckboxes).every(cb => cb.checked);
+      const someChecked = Array.from(messageCheckboxes).some(cb => cb.checked);
+
+      threadCheckbox.checked = allChecked;
+      threadCheckbox.indeterminate = someChecked && !allChecked;
+    }
+
+    // Update selection count display
+    function updateSelectionCount() {
+      const count = selectedMessages.size;
+      document.getElementById('selectedCount').textContent = count;
+
+      // Enable/disable download button based on selection
+      const downloadBtn = document.getElementById('btnDownloadPrompt');
+      if (downloadBtn) {
+        downloadBtn.disabled = count === 0;
+      }
+    }
+
+    // Select all messages
+    document.getElementById('btnSelectAll').addEventListener('click', () => {
+      document.querySelectorAll('.message-checkbox').forEach(checkbox => {
+        checkbox.checked = true;
+        selectedMessages.add(checkbox.getAttribute('data-message-id'));
+      });
+
+      document.querySelectorAll('.thread-checkbox').forEach(checkbox => {
+        checkbox.checked = true;
+      });
+
+      updateSelectionCount();
+    });
+
+    // Deselect all messages
+    document.getElementById('btnDeselectAll').addEventListener('click', () => {
+      document.querySelectorAll('.message-checkbox').forEach(checkbox => {
+        checkbox.checked = false;
+      });
+
+      document.querySelectorAll('.thread-checkbox').forEach(checkbox => {
+        checkbox.checked = false;
+        checkbox.indeterminate = false;
+      });
+
+      selectedMessages.clear();
+      updateSelectionCount();
+    });
+
+    // Download Prompt (JSON Export)
+    document.getElementById('btnDownloadPrompt').addEventListener('click', () => {
+      try {
+        if (selectedMessages.size === 0) {
+          alert('Lütfen en az bir mesaj seçin.');
+          return;
+        }
+
+        if (!currentOrganization) {
+          alert('Organizasyon bilgisi yüklenemedi.');
+          return;
+        }
+
+        // Get selected message objects
+        const selectedMessageObjects = allMessages.filter(msg =>
+          selectedMessages.has(msg.id)
+        );
+
+        // Export as JSON
+        exportPrompt(currentOrganization, selectedMessageObjects);
+
+        // Show success message
+        alert(`${selectedMessages.size} mesaj başarıyla indirildi!`);
+      } catch (error) {
+        console.error('Error downloading prompt:', error);
+        alert('Prompt indirme hatası: ' + error.message);
+      }
+    });
+
+    // Show message detail in modal
+    window.showMessageDetail = function (messageIndex) {
+      const message = allMessages[messageIndex];
+      if (!message) return;
+
+      const isFromAdmin = isAdminEmail(message.from.email);
+
+      // Format: "Display Name <email@example.com>"
+      // For admin: "National CRM <info@nationalcrm.com>"
+      // For others: "Name <email@example.com>"
+      const fromName = isFromAdmin ? 'National CRM' : (message.from.name || message.from.email);
+      const fromText = message.from.email ? `${fromName} <${message.from.email}>` : fromName;
+
+      const toName = message.to.name || message.to.email || '';
+      const toText = message.to.email ? `${toName} <${message.to.email}>` : toName;
+
+      document.getElementById('modalSubject').textContent = message.subject;
+      document.getElementById('modalFrom').textContent = fromText;
+      document.getElementById('modalTo').textContent = toText;
+      document.getElementById('modalDate').textContent = message.dateString;
+      document.getElementById('modalBody').textContent = message.body || message.snippet || 'Mesaj içeriği yüklenemedi.';
+
+      document.getElementById('messageDetailModal').classList.add('active');
+    };
+
+    // Close message detail modal
+    document.getElementById('btnCloseModal').addEventListener('click', () => {
+      document.getElementById('messageDetailModal').classList.remove('active');
+    });
+    document.getElementById('btnCloseModalX').addEventListener('click', () => {
+      document.getElementById('messageDetailModal').classList.remove('active');
+    });
+    document.getElementById('messageDetailModal').addEventListener('click', (e) => {
+      if (e.target.id === 'messageDetailModal') document.getElementById('messageDetailModal').classList.remove('active');
+    });
+
+    // Toggle thread expand/collapse — aynı sınıf sistemi, yeni CSS flex ile çalışıyor
+    const openThreadSet = new Set();
+    window.toggleThread = function (index) {
+      const threadMessages = document.getElementById(`thread-${index}`);
+      const toggleIcon = document.getElementById(`toggle-${index}`);
+      if (threadMessages.classList.contains('expanded')) {
+        threadMessages.classList.remove('expanded');
+        toggleIcon.classList.remove('expanded');
+        openThreadSet.delete(index);
+      } else {
+        threadMessages.classList.add('expanded');
+        toggleIcon.classList.add('expanded');
+        openThreadSet.add(index);
+      }
+    };
+
+    // Format date for display
+    function formatDate(date) {
+      const now = new Date();
+      const diff = now - date;
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+
+      if (days === 0) {
+        return 'Bugün ' + date.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+      } else if (days === 1) {
+        return 'Dün ' + date.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+      } else if (days < 7) {
+        return days + ' gün önce';
+      } else {
+        return date.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      }
+    }
+
+    // Escape HTML to prevent XSS
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Refresh messages
+    if (document.getElementById('btnRefreshMessages')) {
+      document.getElementById('btnRefreshMessages').addEventListener('click', () => {
+        loadMessages();
+      });
+    }
+
+    // Check Gmail UI immediately on page load (in case returning from callback)
+    setTimeout(() => {
+      if (typeof updateGmailUI === 'function') {
+        updateGmailUI();
+      }
+    }, 500);
+
+    // Send Mail Modal Functions
+    import { sendReplyToThread } from '../mail/gmail.js';
+
+    let currentThreadId = null;
+    let currentThreadSubject = null;
+
+    window.openSendMailModal = function (threadId, subject) {
+      currentThreadId = threadId;
+      currentThreadSubject = subject;
+      document.getElementById('sendMailSubject').textContent = `Yanıt: ${decodeURIComponent(subject)}`;
+      document.getElementById('sendMailFrame').src = '/mail/send.html';
+      document.getElementById('sendMailModal').style.display = 'flex';
+    };
+
+    function closeSendMailModal() {
+      document.getElementById('sendMailModal').style.display = 'none';
+      document.getElementById('sendMailFrame').src = '';
+      currentThreadId = null;
+      currentThreadSubject = null;
+    }
+
+    document.getElementById('btnCloseSendMail').addEventListener('click', closeSendMailModal);
+    document.getElementById('btnCloseSendMail2').addEventListener('click', closeSendMailModal);
+    document.getElementById('sendMailModal').addEventListener('click', (e) => {
+      if (e.target.id === 'sendMailModal') closeSendMailModal();
+    });
+
+    // Clean email HTML for sending (remove controls, fix inline styles)
+    function cleanEmailForSending(frameDocument) {
+      // Clone the email container to avoid modifying the original
+      const emailContainer = frameDocument.getElementById('emailContainer');
+      if (!emailContainer) return '';
+
+      const clone = emailContainer.cloneNode(true);
+
+      // Remove all block controls
+      const blockControls = clone.querySelectorAll('.block-controls');
+      blockControls.forEach(control => control.remove());
+
+      // Remove contenteditable attributes
+      const editableElements = clone.querySelectorAll('[contenteditable]');
+      editableElements.forEach(el => el.removeAttribute('contenteditable'));
+
+      // Remove onfocus, onclick, and other event attributes
+      const eventAttributes = ['onfocus', 'onclick', 'onmouseover', 'onmouseout'];
+      eventAttributes.forEach(attr => {
+        clone.querySelectorAll(`[${attr}]`).forEach(el => el.removeAttribute(attr));
+      });
+
+      // Apply inline styles to email-container (root) - OPTIMIZED
+      clone.style.cssText = 'max-width:600px;width:100%;background:#fff;border-radius:12px;font-family:Arial,sans-serif;margin:0 auto';
+
+      // Apply inline styles to email-header - REDUCED HEIGHT
+      const emailHeader = clone.querySelector('.email-header');
+      if (emailHeader) {
+        emailHeader.style.cssText = 'background:#FFF2EA;padding:15px 20px 5px;text-align:center';
+
+        // Style header images (logo)
+        const headerImages = emailHeader.querySelectorAll('img');
+        headerImages.forEach(img => {
+          img.style.cssText = 'max-width:130px;height:auto;display:inline-block';
+          if (img.src && !img.src.startsWith('http')) {
+            img.src = new URL(img.src, window.location.origin).href;
+          }
+        });
+
+        // Style header links
+        const headerLinks = emailHeader.querySelectorAll('a');
+        headerLinks.forEach(link => {
+          link.style.cssText = 'display:inline-block';
+        });
+      }
+
+      // Apply inline styles to email-content - REDUCED PADDING
+      const emailContent = clone.querySelector('.email-content');
+      if (emailContent) {
+        emailContent.style.cssText = 'padding:5px 20px 15px;background:#FFF2EA;min-height:100px';
+      }
+
+      // Handle content-block wrappers - OPTIMIZED
+      const contentBlocks = clone.querySelectorAll('.content-block');
+      contentBlocks.forEach(block => {
+        const parent = block.parentNode;
+
+        if (block.classList.contains('button-block')) {
+          const textAlign = block.style.textAlign || 'center';
+          const wrapper = document.createElement('div');
+          wrapper.style.cssText = `text-align:${textAlign};margin:15px 0`;
+
+          while (block.firstChild) {
+            wrapper.appendChild(block.firstChild);
+          }
+
+          parent.insertBefore(wrapper, block);
+          parent.removeChild(block);
+        } else {
+          while (block.firstChild) {
+            parent.insertBefore(block.firstChild, block);
+          }
+          parent.removeChild(block);
+        }
+      });
+
+      // Style all paragraphs - REDUCED MARGINS
+      const paragraphs = clone.querySelectorAll('p');
+      paragraphs.forEach(p => {
+        if (!p.style.color) p.style.color = '#222';
+        if (!p.style.fontSize) p.style.fontSize = '15px';
+        if (!p.style.lineHeight) p.style.lineHeight = '1.4';
+        if (!p.style.margin) p.style.margin = '5px 0';
+        if (!p.style.fontFamily) p.style.fontFamily = 'Arial,sans-serif';
+      });
+
+      // Style email buttons - REDUCED MARGINS
+      const emailButtons = clone.querySelectorAll('.email-button, a.email-button');
+      emailButtons.forEach(btn => {
+        if (!btn.style.display) btn.style.display = 'inline-block';
+        if (!btn.style.background) btn.style.background = 'linear-gradient(135deg,#FF6200 0%,#F81373 100%)';
+        if (!btn.style.color) btn.style.color = '#fff';
+        if (!btn.style.textDecoration) btn.style.textDecoration = 'none';
+        if (!btn.style.padding) btn.style.padding = '10px 30px';
+        if (!btn.style.borderRadius) btn.style.borderRadius = '25px';
+        if (!btn.style.fontSize) btn.style.fontSize = '15px';
+        if (!btn.style.fontWeight) btn.style.fontWeight = '600';
+        if (!btn.style.margin) btn.style.margin = '10px auto';
+        if (!btn.style.fontFamily) btn.style.fontFamily = 'Arial,sans-serif';
+        btn.removeAttribute('class');
+      });
+
+      // Style button blocks - REDUCED MARGINS
+      const buttonBlocks = clone.querySelectorAll('.button-block');
+      buttonBlocks.forEach(block => {
+        block.style.cssText = 'text-align:center;margin:10px 0';
+        block.removeAttribute('class');
+      });
+
+      // Style signature blocks - PROPER SPACING
+      const signatureBlocks = clone.querySelectorAll('.signature-block');
+      signatureBlocks.forEach(block => {
+        block.style.cssText = 'margin:15px 0 0;padding:0';
+        block.removeAttribute('class');
+
+        const sigParagraphs = block.querySelectorAll('p');
+        sigParagraphs.forEach(p => {
+          p.style.cssText = 'font-style:italic;color:#444;margin:0 0 8px;font-size:15px;line-height:1.5;font-family:Arial,sans-serif';
+        });
+
+        const strong = block.querySelectorAll('strong');
+        strong.forEach(s => {
+          s.style.cssText = 'color:#FF6200;font-weight:600';
+        });
+      });
+
+      // Apply inline styles to email-footer - Keep original structure with images, REDUCED PADDING
+      const emailFooter = clone.querySelector('.email-footer');
+      if (emailFooter) {
+        emailFooter.style.cssText = 'background:#444;padding:15px;color:#fff;font-family:Arial,sans-serif';
+
+        // Style footer content
+        const footerContent = emailFooter.querySelector('.footer-content');
+        if (footerContent) {
+          footerContent.style.cssText = 'text-align:center';
+        }
+
+        // Style download title - REDUCED MARGINS
+        const downloadTitle = emailFooter.querySelector('.download-title');
+        if (downloadTitle) {
+          downloadTitle.style.cssText = 'color:#fff;font-size:14px;font-weight:600;margin:0 0 8px';
+          downloadTitle.removeAttribute('class');
+        }
+
+        // Style app buttons - KEEP IMAGES, REDUCED MARGINS
+        const appButtons = emailFooter.querySelector('.app-buttons');
+        if (appButtons) {
+          appButtons.style.cssText = 'text-align:center;margin:0 0 8px';
+          appButtons.removeAttribute('class');
+
+          const appButtonLinks = appButtons.querySelectorAll('a');
+          appButtonLinks.forEach(link => {
+            link.style.cssText = 'display:inline-block;margin:0 3px';
+          });
+
+          const appButtonImages = appButtons.querySelectorAll('img');
+          appButtonImages.forEach(img => {
+            img.style.cssText = 'height:28px;width:auto;display:inline-block';
+            if (img.src && !img.src.startsWith('http')) {
+              img.src = new URL(img.src, window.location.origin).href;
+            }
+          });
+        }
+
+        // Style social icons wrapper - NO RGBA
+        const socialWrapper = emailFooter.querySelector('.social-icons-wrapper');
+        if (socialWrapper) {
+          socialWrapper.style.cssText = 'margin:10px 0 0;padding:10px 0 0;border-top:1px solid #666;text-align:center';
+          socialWrapper.removeAttribute('class');
+        }
+
+        // Style social icons - NO OPACITY
+        const socialIcons = emailFooter.querySelector('.social-icons');
+        if (socialIcons) {
+          socialIcons.style.cssText = 'text-align:center';
+          socialIcons.removeAttribute('class');
+
+          const socialItems = socialIcons.querySelectorAll('.social-item');
+          socialItems.forEach(item => {
+            item.style.cssText = 'display:inline-block;vertical-align:top;color:#fff;width:45px;text-align:center;margin:0 4px;text-decoration:none';
+            item.removeAttribute('class');
+
+            const iconBox = item.querySelector('.icon-box');
+            if (iconBox) {
+              iconBox.style.cssText = 'width:24px;height:24px;margin:0 auto 4px';
+              iconBox.removeAttribute('class');
+
+              const icon = iconBox.querySelector('img');
+              if (icon) {
+                icon.style.cssText = 'max-width:24px;max-height:24px;display:inline-block';
+                if (icon.src && !icon.src.startsWith('http')) {
+                  icon.src = new URL(icon.src, window.location.origin).href;
+                }
+              }
+            }
+
+            const socialText = item.querySelector('.social-text');
+            if (socialText) {
+              socialText.style.cssText = 'display:block;font-size:10px;color:#ccc';
+              socialText.removeAttribute('class');
+            }
+          });
+        }
+
+        // Style address - NO OPACITY
+        const address = emailFooter.querySelector('.address');
+        if (address) {
+          address.style.cssText = 'font-size:12px;color:#bbb;margin:12px 0 0;line-height:1.5';
+          address.removeAttribute('class');
+        }
+
+        // Style unsubscribe link - NO OPACITY, ADD COMPANY NAME
+        const unsubscribe = emailFooter.querySelector('.unsubscribe-link');
+        if (unsubscribe) {
+          unsubscribe.style.cssText = 'margin:10px 0 0;font-size:10px;color:#999';
+          unsubscribe.removeAttribute('class');
+
+          const unsubLink = unsubscribe.querySelector('a');
+          if (unsubLink) {
+            // Add company name to unsubscribe mailto link
+            const companyName = currentOrganization?.companyName || 'Firma';
+            const unsubBody = `Merhaba National CRM ekibi,%0A%0A${companyName} firması olarak artık mail almak istemiyoruz.%0A%0ATeşekkürler.`;
+            unsubLink.href = `mailto:unsubscribe@nationalcrm.com?subject=Abonelik İptali&body=${unsubBody}`;
+            unsubLink.style.cssText = 'color:#999;text-decoration:underline';
+          }
+        }
+      }
+
+      // Remove ALL remaining classes (for email client compatibility)
+      clone.querySelectorAll('*').forEach(el => {
+        if (el.hasAttribute('class')) {
+          el.removeAttribute('class');
+        }
+      });
+
+      return clone.outerHTML;
+    }
+
+    // Send email button
+    document.getElementById('btnSendEmail').addEventListener('click', async () => {
+      try {
+        if (!currentThreadId || !currentOrganization) {
+          alert('Thread bilgisi bulunamadı.');
+          return;
+        }
+
+        const sendBtn = document.getElementById('btnSendEmail');
+        sendBtn.disabled = true;
+        sendBtn.textContent = 'Gönderiliyor...';
+
+        // Get email content from iframe
+        const frame = document.getElementById('sendMailFrame');
+        const frameDocument = frame.contentDocument || frame.contentWindow.document;
+        const emailContent = frameDocument.getElementById('editableContent');
+
+        if (!emailContent || !emailContent.innerHTML.trim()) {
+          alert('Lütfen mesaj içeriği girin.');
+          sendBtn.disabled = false;
+          sendBtn.textContent = 'Gönder';
+          return;
+        }
+
+        // Clean and prepare email HTML
+        const cleanedEmailHtml = cleanEmailForSending(frameDocument);
+
+        if (!cleanedEmailHtml) {
+          alert('Email içeriği hazırlanamadı.');
+          sendBtn.disabled = false;
+          sendBtn.textContent = 'Gönder';
+          return;
+        }
+
+        // Get the thread to find the original message ID
+        const thread = allMessages.find(msg => msg.threadId === currentThreadId);
+        const replyToMessageId = thread ? thread.messageId : null;
+
+        // Prepare subject (add Re: if not present)
+        let subject = currentThreadSubject;
+        if (!subject.startsWith('Re:') && !subject.startsWith('RE:')) {
+          subject = 'Re: ' + subject;
+        }
+
+        // Send reply
+        const result = await sendReplyToThread(
+          currentUserGmailId,
+          currentThreadId,
+          subject,
+          cleanedEmailHtml,
+          currentOrganization.email,
+          replyToMessageId
+        );
+
+        if (result.success) {
+          alert('Mesaj başarıyla gönderildi!');
+          closeSendMailModal();
+
+          // Refresh messages to show the sent message
+          loadMessages();
+        }
+
+      } catch (error) {
+        console.error('Mesaj gönderme hatası:', error);
+        alert('Mesaj gönderilemedi: ' + error.message);
+      } finally {
+        const sendBtn = document.getElementById('btnSendEmail');
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'Gönder';
+      }
+    });
+
+    // Close modal on background click
+    document.getElementById('sendMailModal').addEventListener('click', (e) => {
+      if (e.target.id === 'sendMailModal') {
+        closeSendMailModal();
+      }
+    });
+
+    // ===== ACTIVITIES INITIALIZATION =====
+
+    // Initialize activity drawer
+    initActivityDrawer();
+
+    // New Activity Button Handler
+    const btnNewActivity = document.getElementById('btnNewActivity');
+    if (btnNewActivity) {
+      btnNewActivity.addEventListener('click', () => {
+        if (currentOrganization && organizationId) {
+          openActivityDrawer(organizationId, currentOrganization);
+        }
+      });
+    }
+
+    // ===== FILTERING AND SORTING LOGIC =====
+
+    let allActivitiesData = []; // Store all activities for filtering
+
+    // Apply filters, search, and sorting
+    function applyFiltersAndSort() {
+      const searchQuery = document.getElementById('activitySearchInput')?.value || '';
+      const type = document.getElementById('activityTypeFilter')?.value || 'all';
+      const startDate = document.getElementById('activityStartDate')?.value || '';
+      const endDate = document.getElementById('activityEndDate')?.value || '';
+      const sortOrderEl = document.getElementById('activitySortOrder');
+      const sortOrder = sortOrderEl ? sortOrderEl.value : 'desc';
+
+      const filters = {
+        searchQuery,
+        type,
+        startDate,
+        endDate
+      };
+
+      let filtered = filterActivities(allActivitiesData, filters);
+
+      // Extract timestamp in seconds from Firestore Timestamp or Date
+      const getSeconds = (activity) => {
+        const d = activity.date;
+        if (!d) return 0;
+        if (typeof d.seconds === 'number') return d.seconds;
+        if (typeof d.toMillis === 'function') return d.toMillis() / 1000;
+        if (d instanceof Date) return d.getTime() / 1000;
+        return 0;
+      };
+
+      // Sort by date
+      filtered.sort((a, b) => {
+        const timeA = getSeconds(a);
+        const timeB = getSeconds(b);
+        return sortOrder === 'desc' ? timeB - timeA : timeA - timeB;
+      });
+
+      // Determine if filters are active
+      const hasFilters = searchQuery.length > 0 || type !== 'all' || startDate !== '' || endDate !== '';
+
+      // Render filtered and sorted activities
+      renderActivitiesTable(filtered, hasFilters);
+
+      // Store for edit/delete handlers
+      setActivitiesData(filtered);
+    }
+
+    // Modified load function to use filtering
+    function loadActivitiesForCurrentOrganization() {
+      if (!organizationId) {
+        console.error('No organization ID');
+        return;
+      }
+
+      const loadingDiv = document.getElementById('activitiesLoading');
+      const emptyDiv = document.getElementById('activitiesEmpty');
+      const tableWrapper = document.getElementById('activitiesTableWrapper');
+
+      // Show loading state
+      if (loadingDiv) loadingDiv.style.display = 'block';
+      if (emptyDiv) emptyDiv.style.display = 'none';
+      if (tableWrapper) tableWrapper.style.display = 'none';
+
+      // Listen to activities in real-time
+      listenToActivities(organizationId, (activities) => {
+        console.log("Aktiviteler yüklendi:", activities); // Debug log
+
+        // Store all activities globally
+        allActivitiesData = activities;
+
+        // Hide loading
+        if (loadingDiv) loadingDiv.style.display = 'none';
+
+        if (activities.length === 0) {
+          if (emptyDiv) emptyDiv.style.display = 'block';
+          if (tableWrapper) tableWrapper.style.display = 'none';
+        } else {
+          if (emptyDiv) emptyDiv.style.display = 'none';
+          // Apply current filters and sorting
+          applyFiltersAndSort();
+        }
+      });
+    }
+
+    // Filter event listeners
+    const searchInput = document.getElementById('activitySearchInput');
+    const typeFilter = document.getElementById('activityTypeFilter');
+    const startDateInput = document.getElementById('activityStartDate');
+    const endDateInput = document.getElementById('activityEndDate');
+    const sortOrderSelect = document.getElementById('activitySortOrder');
+    const clearFiltersBtn = document.getElementById('btnClearFilters');
+
+    if (searchInput) {
+      searchInput.addEventListener('input', () => {
+        console.log('Search input changed:', searchInput.value);
+        applyFiltersAndSort();
+      });
+    }
+
+    if (typeFilter) {
+      typeFilter.addEventListener('change', () => {
+        console.log('Type filter changed:', typeFilter.value);
+        applyFiltersAndSort();
+      });
+    }
+
+    if (startDateInput) {
+      startDateInput.addEventListener('change', () => {
+        console.log('Start date changed:', startDateInput.value);
+        applyFiltersAndSort();
+      });
+    }
+
+    if (endDateInput) {
+      endDateInput.addEventListener('change', () => {
+        console.log('End date changed:', endDateInput.value);
+        applyFiltersAndSort();
+      });
+    }
+
+    if (sortOrderSelect) {
+      sortOrderSelect.addEventListener('change', () => {
+        console.log('Sort order changed:', sortOrderSelect.value);
+        applyFiltersAndSort();
+      });
+    }
+
+    if (clearFiltersBtn) {
+      clearFiltersBtn.addEventListener('click', () => {
+        console.log('Clearing all filters');
+        if (searchInput) searchInput.value = '';
+        if (typeFilter) typeFilter.value = 'all';
+        if (startDateInput) startDateInput.value = '';
+        if (endDateInput) endDateInput.value = '';
+        if (sortOrderSelect) sortOrderSelect.value = 'desc';
+        applyFiltersAndSort();
+      });
+    }
+
+    // Initialize Sidebar Gmail
+    initSidebarGmail();
+
+    // Start Gmail UI update loop
+    setInterval(updateGmailUI, 30000);
+
+    // Initial check
+    setTimeout(updateGmailUI, 1000);
+
+    // Initialize Modal Logic
+    // Valid only after import is updated (next step)
+    try {
+      if (typeof setupNotificationModal === 'function') {
+        setupNotificationModal();
+      }
+    } catch (e) { console.error(e); }
+
+  </script>
+
+  <!-- Notification Modal (Same as notifications.html) -->
+  <div class="modal" id="notificationModal">
+    <div class="modal-content" style="max-width: 500px;">
+      <div class="modal-header">
+        <h2 id="modalTitle">Yeni Bildirim</h2>
+        <button class="close-modal" id="closeNotificationModal">&times;</button>
+      </div>
+      <form id="notificationForm">
+        <input type="hidden" id="notificationId">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="title">Başlık *</label>
+            <input type="text" id="title" class="form-input" required placeholder="Bildirim başlığı">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="type">Tür *</label>
+              <select id="type" class="form-input" required>
+                <option value="meeting">Toplantı 📅</option>
+                <option value="reminder">Hatırlatıcı ⏰</option>
+                <option value="note">Not 📝</option>
+                <option value="event">Etkinlik 🎉</option>
+                <option value="call">Arama 📞</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="priority">Öncelik *</label>
+              <select id="priority" class="form-input priority-select" required>
+                <option value="low">Düşük</option>
+                <option value="medium" selected>Orta</option>
+                <option value="high">Yüksek</option>
+                <option value="urgent">Acil</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="description">Açıklama</label>
+            <textarea id="description" class="form-input" rows="3" placeholder="Detaylar..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="date">Tarih ve Saat *</label>
+            <input type="datetime-local" id="date" class="form-input" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="notificationOrganizationName">İlgili Firma/Kişi</label>
+            <input type="text" id="notificationOrganizationName" class="form-input" placeholder="Örn: ABC A.Ş.">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" id="cancelNotificationBtn">İptal</button>
+          <button type="submit" class="btn-save" id="saveNotificationBtn">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- AI Analysis Floating Action Button -->
+  <button type="button" class="ai-assistant-trigger" data-org-id="${window.currentOrganization?.id || ''}" 
+    style="position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px; background: linear-gradient(135deg, #a855f7, #7e22ce); border: none; border-radius: 50%; color: white; font-size: 28px; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(126, 34, 206, 0.4); cursor: pointer; z-index: 1000; transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s;" 
+    onmouseover="this.style.transform='scale(1.1)'; this.style.boxShadow='0 8px 25px rgba(126, 34, 206, 0.6)'" 
+    onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 6px 20px rgba(126, 34, 206, 0.4)'"
+    onclick="event.stopPropagation(); if(window.currentOrganization) window.openAIAnalysis(window.currentOrganization.id)" 
+    title="AI Analiz">
+    🤖
+  </button>
+</body>
+
+</html>
